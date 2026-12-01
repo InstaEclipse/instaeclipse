@@ -223,11 +223,17 @@ public final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access 
      * Use it instead of Media.getId(), which IG 457 removed.
      */
     public static String idOf(Object media) {
+        if (media == null || !MEDIA.equals(media.getClass().getName())) return null;
         SelectedMediaAdapter adapter = installed;
-        if (adapter == null || media == null || !adapter.mediaClass.isInstance(media)) return null;
+        if (adapter != null) {
+            try {
+                if (adapter.read(media, "id").value instanceof String id && !id.isEmpty()) return id;
+            } catch (Exception ignored) { }
+        }
+        // Builds where the adapter did not install still have Media.getId().
         try {
-            return adapter.read(media, "id").value instanceof String id && !id.isEmpty() ? id : null;
-        } catch (Exception ignored) {
+            return media.getClass().getMethod("getId").invoke(media) instanceof String id && !id.isEmpty() ? id : null;
+        } catch (ReflectiveOperationException | RuntimeException ignored) {
             return null;
         }
     }
