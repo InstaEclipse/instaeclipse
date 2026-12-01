@@ -243,11 +243,8 @@ public class InstantSaveHook {
                 boolean isVid = FeedVideoDownloadHook.isVideoUrl(url);
                 String username = FeedVideoDownloadHook.extractUsernameFromMediaObject(media);
                 if (username == null) username = "instant";
-                String mediaId = "0";
-                try {
-                    Object id = media.getClass().getMethod("getId").invoke(media);
-                    if (id instanceof String s && !s.isEmpty()) mediaId = s;
-                } catch (Throwable ignored) {}
+                String mediaId = SelectedMediaAdapter.idOf(media);
+                if (mediaId == null) mediaId = "0";
                 String fn = FeedVideoDownloadHook.buildFilename(username, "instant", mediaId, isVid);
                 final String fUser = username;
                 FeedVideoDownloadHook.mainHandler.post(() ->

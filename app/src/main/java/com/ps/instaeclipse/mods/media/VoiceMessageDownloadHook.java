@@ -485,10 +485,8 @@ public class VoiceMessageDownloadHook {
                     int d = (int) e[1];
                     if (o == null || !seen.add(o)) continue;
                     if (o.getClass().getName().equals(MEDIA)) {
-                        try {
-                            Object id = o.getClass().getMethod("getId").invoke(o);
-                            if (id instanceof String sid && !sid.isEmpty()) voiceMediaId = sid.split("_")[0];
-                        } catch (Throwable ignored) {}
+                        String sid = SelectedMediaAdapter.idOf(o);
+                        if (sid != null) voiceMediaId = sid.split("_")[0];
                         String u = FeedVideoDownloadHook.extractUsernameFromMediaObject(o);
                         if (u != null && !u.isEmpty()) return u;
                         continue;
@@ -767,11 +765,8 @@ public class VoiceMessageDownloadHook {
     private static void downloadDmMedia(Context ctx, Object media) {
         String user = FeedVideoDownloadHook.extractUsernameFromMediaObject(media);
         if (user == null || user.isEmpty()) user = voiceUsername(null);
-        String id = null;
-        try {
-            Object v = media.getClass().getMethod("getId").invoke(media);
-            if (v instanceof String sid && !sid.isEmpty()) id = sid.split("_")[0];
-        } catch (Throwable ignored) {}
+        String id = SelectedMediaAdapter.idOf(media);
+        if (id != null) id = id.split("_")[0];
         final String fUser = user, fId = id != null ? id : String.valueOf(System.currentTimeMillis());
         com.ps.instaeclipse.utils.toast.IeToast.makeText(ctx, I18n.t(ctx, R.string.ig_toast_downloading), android.widget.Toast.LENGTH_SHORT).show();
         FeedVideoDownloadHook.executor.submit(() -> {

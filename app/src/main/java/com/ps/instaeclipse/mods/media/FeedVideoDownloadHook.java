@@ -2125,8 +2125,8 @@ public class FeedVideoDownloadHook {
                 }
             }
             if (media == null) return null;
-            Object id = media.getClass().getMethod("getId").invoke(media);
-            if (id instanceof String s && !s.isEmpty()) return s.split("_")[0];
+            String id = SelectedMediaAdapter.idOf(media);
+            if (id != null) return id.split("_")[0];
         } catch (Throwable ignored) {}
         return null;
     }

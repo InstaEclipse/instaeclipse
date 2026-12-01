@@ -30,7 +30,7 @@ import com.ps.instaeclipse.utils.log.ModuleLog;
 import com.ps.instaeclipse.utils.core.DexKitQueryCache;
 
 /** Resolved against the loaded APK, rebuilt every process start, with no persisted symbol cache. */
-final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access {
+public final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access {
     private static final String MEDIA = "com.instagram.feed.media.Media";
     private static volatile SelectedMediaAdapter installed;
     private final Map<String, List<Method>> bindings = new HashMap<>();
@@ -216,6 +216,20 @@ final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access {
             }
         } catch (Throwable ignored) { return null; }
         return selected;
+    }
+
+    /**
+     * The id of a Media ("<media pk>_<owner pk>"), or null for other objects.
+     * Use it instead of Media.getId(), which IG 457 removed.
+     */
+    public static String idOf(Object media) {
+        SelectedMediaAdapter adapter = installed;
+        if (adapter == null || media == null || !adapter.mediaClass.isInstance(media)) return null;
+        try {
+            return adapter.read(media, "id").value instanceof String id && !id.isEmpty() ? id : null;
+        } catch (Exception ignored) {
+            return null;
+        }
     }
 
     static Object findStoryItem(Method dispatcher, Object receiver, Object[] args) {

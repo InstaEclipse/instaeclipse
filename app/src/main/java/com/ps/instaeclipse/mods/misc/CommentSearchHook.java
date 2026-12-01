@@ -1037,7 +1037,7 @@ public class CommentSearchHook {
     }
 
     /** The post's own media URLs (photos/videos, carousel-aware): finds the post Media object in the
-     *  retained comment UI state by matching its getId() to the post's media id, then reuses the
+     *  retained comment UI state by matching its id to the post's media id, then reuses the
      *  downloader's extractor. Empty when the Media object can't be found. */
     private static List<String> postMediaUrls(Context ctx, String mediaId) {
         if (mediaId == null || mediaId.isEmpty()) return new ArrayList<>();
@@ -1050,7 +1050,7 @@ public class CommentSearchHook {
         return new ArrayList<>();
     }
 
-    /** BFS a graph for the Media whose getId() matches the post id, then extract its URLs. */
+    /** BFS a graph for the Media whose id matches the post id, then extract its URLs. */
     private static List<String> walkForMedia(Context ctx, Object root, String mediaId, String pk) {
         Set<Object> seen = Collections.newSetFromMap(new IdentityHashMap<>());
         java.util.ArrayDeque<Object> q = new java.util.ArrayDeque<>();
@@ -1065,25 +1065,27 @@ public class CommentSearchHook {
                 if (o instanceof java.util.Map<?, ?> mp) { for (Object v : mp.values()) q.add(v); continue; }
                 String n = o.getClass().getName();
                 if (!n.startsWith("X.") && !n.startsWith("com.instagram.")) continue;
-                // Is this the post Media? Media objects expose a public getId().
-                if (!idGetters.containsKey(o.getClass())) {
-                    Method g = null;
-                    try { g = o.getClass().getMethod("getId"); if (g.getReturnType() != String.class) g = null; }
-                    catch (Throwable ignored) {}
-                    idGetters.put(o.getClass(), g);
+                // Is this the post Media? IG 457 Media has no getId(), so ask the adapter first.
+                // Other id-bearing models still expose a public getId().
+                Object id = com.ps.instaeclipse.mods.media.SelectedMediaAdapter.idOf(o);
+                if (id == null) {
+                    if (!idGetters.containsKey(o.getClass())) {
+                        Method g = null;
+                        try { g = o.getClass().getMethod("getId"); if (g.getReturnType() != String.class) g = null; }
+                        catch (Throwable ignored) {}
+                        idGetters.put(o.getClass(), g);
+                    }
+                    Method g = idGetters.get(o.getClass());
+                    if (g != null) id = g.invoke(o);
                 }
-                Method g = idGetters.get(o.getClass());
-                if (g != null) {
-                    Object id = g.invoke(o);
-                    if (id instanceof String s && !s.isEmpty()) {
-                        candidates++;
-                        if (s.equals(mediaId) || s.split("_")[0].equals(pk)) {
-                            List<String> urls;
-                            try { urls = com.ps.instaeclipse.mods.media.FeedVideoDownloadHook.extractAllUrlsFromMedia(ctx, o); }
-                            catch (Throwable ex) { urls = null; }
-                            ModuleLog.line(TAG + "post media candidate " + o.getClass().getName() + " id=" + s + " urls=" + (urls == null ? 0 : urls.size()));
-                            if (urls != null && !urls.isEmpty()) return urls;
-                        }
+                if (id instanceof String s && !s.isEmpty()) {
+                    candidates++;
+                    if (s.equals(mediaId) || s.split("_")[0].equals(pk)) {
+                        List<String> urls;
+                        try { urls = com.ps.instaeclipse.mods.media.FeedVideoDownloadHook.extractAllUrlsFromMedia(ctx, o); }
+                        catch (Throwable ex) { urls = null; }
+                        ModuleLog.line(TAG + "post media candidate " + o.getClass().getName() + " id=" + s + " urls=" + (urls == null ? 0 : urls.size()));
+                        if (urls != null && !urls.isEmpty()) return urls;
                     }
                 }
                 for (Class<?> k = o.getClass(); k != null && k != Object.class; k = k.getSuperclass())
