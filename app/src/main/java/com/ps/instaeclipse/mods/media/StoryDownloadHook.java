@@ -100,10 +100,6 @@ public class StoryDownloadHook {
         return null;
     }
 
-    private static Object highlightFromParam(XC_MethodHook.MethodHookParam param) {
-        return first(ownersOf(param), StoryDownloadHook::findHighlightReel);
-    }
-
     /** The objects of a hooked call that can hold the story's state: the ReelItem holder, 'this', the args. */
     private static Object[] ownersOf(XC_MethodHook.MethodHookParam param) {
         Object[] args = param.args != null ? param.args : new Object[0];
@@ -571,7 +567,7 @@ public class StoryDownloadHook {
                     if (FeatureFlags.isGhostStory && !java.lang.reflect.Modifier.isStatic(param.method.getModifiers()))
                         add.add(I18n.t(AndroidAppHelper.currentApplication(), R.string.ig_story_mark_seen));
                     // Highlight "Download all" (#250)
-                    if (FeatureFlags.enableStoryDownload && highlightFromParam(param) != null)
+                    if (FeatureFlags.enableStoryDownload && first(ownersOf(param), StoryDownloadHook::findHighlightReel) != null)
                         add.add(I18n.t(AndroidAppHelper.currentApplication(), R.string.ig_highlight_download_all));
                     // Story playback speed (Instagram Plus–style, our own implementation)
                     if (FeatureFlags.offerPlaybackSpeed)

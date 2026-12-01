@@ -1055,7 +1055,6 @@ public class CommentSearchHook {
         Set<Object> seen = Collections.newSetFromMap(new IdentityHashMap<>());
         java.util.ArrayDeque<Object> q = new java.util.ArrayDeque<>();
         q.add(root);
-        Map<Class<?>, Method> idGetters = new java.util.HashMap<>();
         int candidates = 0;
         while (!q.isEmpty() && seen.size() < 12000) {
             Object o = q.poll();
@@ -1065,20 +1064,9 @@ public class CommentSearchHook {
                 if (o instanceof java.util.Map<?, ?> mp) { for (Object v : mp.values()) q.add(v); continue; }
                 String n = o.getClass().getName();
                 if (!n.startsWith("X.") && !n.startsWith("com.instagram.")) continue;
-                // Is this the post Media? IG 457 Media has no getId(), so ask the adapter first.
-                // Other id-bearing models still expose a public getId().
-                Object id = com.ps.instaeclipse.mods.media.SelectedMediaAdapter.idOf(o);
-                if (id == null) {
-                    if (!idGetters.containsKey(o.getClass())) {
-                        Method g = null;
-                        try { g = o.getClass().getMethod("getId"); if (g.getReturnType() != String.class) g = null; }
-                        catch (Throwable ignored) {}
-                        idGetters.put(o.getClass(), g);
-                    }
-                    Method g = idGetters.get(o.getClass());
-                    if (g != null) id = g.invoke(o);
-                }
-                if (id instanceof String s && !s.isEmpty()) {
+                // Is this the post Media? null for every other object.
+                String s = com.ps.instaeclipse.mods.media.SelectedMediaAdapter.idOf(o);
+                if (s != null) {
                     candidates++;
                     if (s.equals(mediaId) || s.split("_")[0].equals(pk)) {
                         List<String> urls;
