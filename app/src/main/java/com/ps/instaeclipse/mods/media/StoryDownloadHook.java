@@ -196,6 +196,7 @@ public class StoryDownloadHook {
         installButtonInjectorHook(bridge, classLoader);
         installHighlightButtonInjectorHook(bridge, classLoader);
         installClickHandlerHook(bridge, classLoader);
+        installSheetRowHook(bridge, classLoader);
         installHighlightTrayHook(bridge, classLoader);
         resolveExpiringGetter(bridge, classLoader);
         installStoryCaptureHook(bridge, classLoader);
@@ -599,12 +600,11 @@ public class StoryDownloadHook {
     }
 
 
-    // ── Hook 2: handle click on our "Download" option ────────────────────────
+    // ── Hook 2: handle taps on our story menu rows ───────────────────────────
     //
-    // Found via "explore_viewer" + "friendships/mute_friend_reel/%s/" strings.
-    // beforeHookedMethod: reads the CharSequence param (the tapped label); if it
-    // equals "Download", triggers the download. Context and ReelItem are resolved
-    // from fields on 'this' or same-class params.
+    // Hooks every void dispatcher that uses the "[INTERNAL] Pause Playback" string.
+    // The dispatcher receives the tapped label. Our rows: Download, Download all,
+    // Playback speed and Mark as seen. Context and ReelItem come from 'this' or the args.
 
     private static XC_MethodHook menuButtonInjector() {
         return new XC_MethodHook() {
@@ -767,12 +767,8 @@ public class StoryDownloadHook {
                     return;
                 }
 
-                try {
-                    Object selected = SelectedMediaAdapter.findStoryMedia((Method) param.method,
-                            param.thisObject, param.args);
-                    SelectedMediaDownloads.Captured captured = SelectedMediaDownloads.capture(ctx, selected, "story");
-                    SelectedMediaDownloads.showPost(ctx, captured);
-                } catch (Throwable unavailable) { SelectedMediaDownloads.unavailable(ctx, unavailable); }
+                downloadStoryItem(ctx, SelectedMediaAdapter.findStoryItem((Method) param.method,
+                        param.thisObject, param.args));
 
             }
         };
@@ -792,6 +788,78 @@ public class StoryDownloadHook {
         }
         ModuleLog.line("(IE|Story) click handler hooked " + hooked + " dispatcher(s)");
         FeatureStatusTracker.setHooked("StoryDownload");
+    }
+
+    // ── Hook 3: Download row in the story "More" bottom sheet ──
+    //
+    // Live stories and the Stories archive show the same bottom sheet. It takes its labels from
+    // the Hook 1 builders, but gives each row its own click listener. In the archive, that
+    // listener never reaches the Hook 2 dispatchers. So we replace the listener of our row.
+    // Instagram adds the rows inside the sheet builder call, so a ThreadLocal holds the
+    // story's ReelItem for that call only.
+
+    private static final ThreadLocal<Object> sheetItem = new ThreadLocal<>();
+
+    private void installSheetRowHook(DexKitBridge bridge, ClassLoader cl) {
+        List<Method> sheetBuilders = DexKitCache.isCacheValid() ? DexKitCache.loadMethods("StorySheetBuilders", cl) : null;
+        List<Method> rowAdders = DexKitCache.isCacheValid() ? DexKitCache.loadMethods("StorySheetRowAdders", cl) : null;
+        if (sheetBuilders == null || sheetBuilders.isEmpty() || rowAdders == null || rowAdders.isEmpty()) {
+            Set<Method> builders = new java.util.LinkedHashSet<>(), adders = new java.util.LinkedHashSet<>();
+            try {
+                Set<String> owners = new java.util.LinkedHashSet<>();
+                for (MethodData md : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
+                        .usingStrings("[INTERNAL] Pause Playback")))) owners.add(md.getDeclaredClassName());
+                for (String owner : owners)
+                    for (MethodData labels : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
+                            .declaredClass(owner).returnType("java.lang.CharSequence[]"))))
+                        for (MethodData sheet : DexKitQueryCache.callers(bridge, labels)) {
+                            if (!sheet.getParamTypeNames().contains("com.instagram.model.reels.ReelItem")) continue;
+                            builders.add(sheet.getMethodInstance(cl));
+                            for (MethodData inv : sheet.getInvokes())
+                                if ("void".equals(inv.getReturnTypeName()) && inv.getParamTypeNames().equals(
+                                        List.of("java.lang.String", "android.view.View$OnClickListener")))
+                                    adders.add(inv.getMethodInstance(cl));
+                        }
+            } catch (Throwable t) {
+                ModuleLog.line("(IE|Story) ❌ sheet row DexKit: " + t);
+            }
+            sheetBuilders = new ArrayList<>(builders);
+            rowAdders = new ArrayList<>(adders);
+            if (!sheetBuilders.isEmpty() && !rowAdders.isEmpty()) {
+                DexKitCache.saveMethods("StorySheetBuilders", sheetBuilders);
+                DexKitCache.saveMethods("StorySheetRowAdders", rowAdders);
+            }
+        }
+
+        XC_MethodHook keepItem = new XC_MethodHook() {
+            @Override protected void beforeHookedMethod(MethodHookParam p) { com.ps.instaeclipse.utils.core.JitGuard.tick(p.method);
+                for (Object a : p.args)
+                    if (a != null && a.getClass().getName().equals("com.instagram.model.reels.ReelItem")) sheetItem.set(a);
+            }
+            @Override protected void afterHookedMethod(MethodHookParam p) { sheetItem.remove(); }
+        };
+        XC_MethodHook swapListener = new XC_MethodHook() {
+            @Override protected void beforeHookedMethod(MethodHookParam p) { com.ps.instaeclipse.utils.core.JitGuard.tick(p.method);
+                Object item = sheetItem.get();
+                if (item == null || !FeatureFlags.enableStoryDownload || !(p.args[0] instanceof String label)) return;
+                if (!I18n.t(AndroidAppHelper.currentApplication(), R.string.ig_dl_title).equals(label)) return;
+                p.args[1] = (View.OnClickListener) v -> {
+                    // Live stories call the listener with a null View.
+                    Context ctx = v != null ? v.getContext() : com.ps.instaeclipse.mods.ui.UIHookManager.getCurrentActivity();
+                    if (ctx != null) downloadStoryItem(ctx, item);
+                };
+            }
+        };
+        int sheets = 0, rows = 0;
+        for (Method m : sheetBuilders) try { XposedBridge.hookMethod(m, keepItem); sheets++; } catch (Throwable ignored) {}
+        for (Method m : rowAdders) try { XposedBridge.hookMethod(m, swapListener); rows++; } catch (Throwable ignored) {}
+        ModuleLog.line("(IE|Story) sheet row hook: " + sheets + " sheet(s), " + rows + " row adder(s)");
+    }
+
+    private static void downloadStoryItem(Context ctx, Object item) {
+        try {
+            SelectedMediaDownloads.showPost(ctx, SelectedMediaDownloads.captureStory(ctx, item));
+        } catch (Throwable unavailable) { SelectedMediaDownloads.unavailable(ctx, unavailable); }
     }
 
     /** Context lookup for the click dispatcher: try the ReelItem holder, then 'this', then each
