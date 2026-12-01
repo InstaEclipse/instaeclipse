@@ -1,0 +1,71 @@
+# Built application files
+*.apk
+*.ap_
+*.aab
+
+# Files for the ART/Dalvik VM
+*.dex
+
+# Java class files
+*.class
+
+# Generated files
+bin/
+gen/
+out/
+build/
+
+# Gradle files
+.gradle/
+**/build/
+
+# Local configuration file (sdk path, etc)
+local.properties
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+*.iws
+*.ipr
+.navigation/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Secrets / credentials
+.env
+.env.*
+*.local
+*.local.*
+credentials.json
+auth.json
+service-account*.json
+signing.properties
+keystore.properties
+**/google-services.json
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+secrets/
+*.secret
+
+# Device / ADB local artifacts
+adbkey
+adbkey.pub
+*.hprof
+
+# Cursor / editor / personal notes
+.cursor/
+notes/
+private/
+*.swp
+*~
+
+# Logs
+*.log
