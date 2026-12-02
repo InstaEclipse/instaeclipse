@@ -231,15 +231,15 @@ public class VoiceMessageDownloadHook {
                         // DM photos/videos: IG's own "Save" goes through our downloader instead (its
                         // save lands in Pictures/Instagram as IMG_<date>, no username or folder).
                         if (FeatureFlags.enableDmMediaDownload && hasAction(param.args, "SAVE_MEDIA")) {
-                            Object media = null;
+                            Object media = null, smsg = null;
                             Context sctx = null;
                             for (Object a : param.args) {
-                                if (a != null && messageClass != null && messageClass.isInstance(a)) media = mediaOf(a);
+                                if (a != null && messageClass != null && messageClass.isInstance(a)) { smsg = a; media = mediaOf(a); }
                                 else if (a instanceof Activity act) sctx = act;
                             }
                             if (media != null && sctx != null) {
                                 param.setResult(null);
-                                downloadDmMedia(sctx, media);
+                                downloadDmMedia(sctx, media, smsg);
                                 return;
                             }
                         }
@@ -764,7 +764,7 @@ public class VoiceMessageDownloadHook {
 
     /** Saves a DM photo/video (every item of a carousel) like posts: username in the name and
      *  the username subfolder, at the best quality the downloader finds. */
-    private static void downloadDmMedia(Context ctx, Object media) {
+    private static void downloadDmMedia(Context ctx, Object media, Object message) {
         String user = FeedVideoDownloadHook.extractUsernameFromMediaObject(media);
         if (user == null || user.isEmpty()) user = voiceUsername(null);
         String id = null;
@@ -776,10 +776,17 @@ public class VoiceMessageDownloadHook {
         com.ps.instaeclipse.utils.toast.IeToast.makeText(ctx, I18n.t(ctx, R.string.ig_toast_downloading), android.widget.Toast.LENGTH_SHORT).show();
         FeedVideoDownloadHook.executor.submit(() -> {
             try {
-                List<String> urls = FeedVideoDownloadHook.extractAllUrlsFromMedia(ctx, media);
+                ModuleLog.line(TAG + "DM media: resolving URL(s)");
+                final long t0 = System.currentTimeMillis();
+                // Bounded: reflective graph walks on view-once / permanent media can block forever
+                // (no log, no toast, no save). Fail fast instead.
+                List<String> urls = within("lookup", 5000, () -> FeedVideoDownloadHook.extractAllUrlsFromMedia(ctx, media));
+                if (urls == null || urls.isEmpty()) urls = fallbackDmUrls(ctx, media, message);
                 // a single photo: IG's own URL is sized for the screen; take the largest version
-                if (urls.size() == 1 && !FeedVideoDownloadHook.isVideoUrl(urls.get(0))) {
-                    Object[] big = StoryDownloadHook.largestImage(media);
+                ModuleLog.line(TAG + "DM media: lookup done after " + (System.currentTimeMillis() - t0) + "ms");
+                // (the slow graph walk is skipped when IG's URL already is full size, >= ~1 MP)
+                if (urls.size() == 1 && !FeedVideoDownloadHook.isVideoUrl(urls.get(0)) && urlArea(urls.get(0)) < 1_000_000L) {
+                    Object[] big = within(1500, () -> StoryDownloadHook.largestImage(media));
                     long igArea = urlArea(urls.get(0));
                     ModuleLog.line(TAG + "DM photo: largest=" + (big != null ? big[1] : null) + " ig=" + igArea);
                     if (big != null && igArea > 0 && (int) big[1] > igArea) urls.set(0, (String) big[0]);
@@ -804,6 +811,54 @@ public class VoiceMessageDownloadHook {
                         I18n.t(ctx, R.string.ig_toast_download_failed, String.valueOf(t.getMessage())), android.widget.Toast.LENGTH_SHORT).show());
             }
         });
+    }
+
+    /** Runs {@code c} on a throwaway daemon thread; null on timeout or failure (logged). */
+    private static <T> T within(long ms, java.util.concurrent.Callable<T> c) {
+        return within("step", ms, c);
+    }
+
+    private static <T> T within(String name, long ms, java.util.concurrent.Callable<T> c) {
+        java.util.concurrent.FutureTask<T> ft = new java.util.concurrent.FutureTask<>(c);
+        Thread t = new Thread(ft, "IE-DmMedia");
+        t.setDaemon(true);
+        t.start();
+        try {
+            return ft.get(ms, java.util.concurrent.TimeUnit.MILLISECONDS);
+        } catch (java.util.concurrent.TimeoutException e) {
+            // logged first and the stack fetched on another thread: getStackTrace() on a busy
+            // thread can itself block, which swallowed this line before
+            ModuleLog.line(TAG + "DM media: " + name + " timed out after " + ms + "ms");
+            Thread d = new Thread(() -> {
+                StringBuilder sb = new StringBuilder();
+                StackTraceElement[] st = t.getStackTrace();
+                for (int i = 0; i < Math.min(st.length, 14); i++) sb.append("\n  at ").append(st[i]);
+                ModuleLog.line(TAG + "DM media: " + name + " stuck at" + sb);
+            }, "IE-DmMedia-dump");
+            d.setDaemon(true);
+            d.start();
+        } catch (Throwable e) {
+            ModuleLog.line(TAG + "DM media: " + name + " failed: " + e);
+        }
+        ft.cancel(true);
+        return null;
+    }
+
+    /** Fallback when the full lookup finds nothing: cheap, individually bounded stages. */
+    private static List<String> fallbackDmUrls(Context ctx, Object media, Object message) {
+        String url = within("image url", 3000, () -> FeedVideoDownloadHook.imageUrlFromMedia(ctx, media));
+        if (url == null) {
+            List<String> scan = within("media scan", 4000, () -> FeedVideoDownloadHook.collectCdnUrls(media));
+            if (scan != null && !scan.isEmpty()) url = scan.get(0);
+        }
+        if (url == null && message != null) {
+            List<String> scan = within("message scan", 4000, () -> FeedVideoDownloadHook.collectCdnUrls(message));
+            if (scan != null && !scan.isEmpty()) url = scan.get(0);
+        }
+        ModuleLog.line(TAG + "DM media: fallback url=" + (url != null));
+        List<String> out = new ArrayList<>();
+        if (url != null) out.add(url);
+        return out;
     }
 
     private static String actionName(Object row) {

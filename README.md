@@ -52,10 +52,9 @@ Everything here is a switch in the menu. Tap a section to open it.
 | Mark a story as seen | Send the view for one story on purpose, from the story menu |
 | Hide live presence | Join lives without being counted |
 | Bypass screenshot detection | Screenshot disappearing media without the other person being told |
-| Hide view once opened | Open view once media without marking it as opened |
 | Spoof last seen | Freeze your "active" status |
 | Airplane mode | Appear offline: Instagram stops its live connection while you browse |
-| Quick toggle | Turn Ghost Mode on and off from a ghost icon next to your inbox |
+| Quick toggle | Turn Ghost Mode on and off from a ghost icon next to your inbox. Hide view once opened (now in Messages) can still be part of it, but the "Enable/Disable all" switch no longer controls it |
 
 </details>
 
@@ -66,17 +65,18 @@ Everything here is a switch in the menu. Tap a section to open it.
 
 | Feature | What it does |
 |---|---|
+| Hide view once opened | Open view once media without marking it as opened. The media still disappears afterwards; to keep it, use Unlock view once and view twice (below), which blocks the opened notice on its own |
+| Unlock view once and view twice | Replay view once media instead of it disappearing. This also blocks the "seen/opened" notice (even if Hide view once opened is off), otherwise Instagram would use up the media on its server and it would be gone after a restart or profile switch |
 | Keep disappearing messages | Stop ephemeral messages from deleting themselves |
 | Log unsent messages | When someone unsends a message, keep a private copy, grouped per chat and named after it |
 | Edit history | See every earlier version of a message that was edited |
+| Allow screenshots in DMs | Take screenshots where Instagram blocks them. Pair it with Ghost Mode's Bypass screenshot detection so the other person isn't told |
 | Chat export | Export a chat to a readable HTML page with replies, reactions, edit history and optional media |
 | Jump to first message | Scroll a chat all the way back to its first message |
 | Ask before calling | Tapping a chat's audio or video call button asks first, so calls never start by accident |
-| Allow screenshots in DMs | Take screenshots where Instagram blocks them |
-| Unlock view once and view twice | Replay view once media instead of it disappearing |
 | Voice message downloads | Save voice messages, named by sender |
 | Sticker and GIF downloads | Save stickers and GIFs from chats in their original format, named by sender |
-| DM photos and videos | Instagram's Save on a photo or video in a chat goes through InstaEclipse: named after the sender, in their folder, at the best quality |
+| DM photos and videos | Instagram's Save on a photo or video in a chat goes through InstaEclipse: named after the sender, in their folder, at the best quality. This also works for view once and view twice media you unlocked, and no longer hangs on Saving… |
 | Translate messages | Send a message to your translator app from its long press menu (under More) |
 | Unsend multiple messages | Long press one of your messages, then More, Unsend multiple: check your messages right in the chat and unsend them all at once |
 | Hide specific chats | Hide chats from your inbox and manage them later |
@@ -84,6 +84,8 @@ Everything here is a switch in the menu. Tap a section to open it.
 | Hide suggested accounts | Remove the "Suggested for you" accounts under your chats |
 | Hide Blend in chats | Remove the Blend button from the chat header |
 | Hide "Create group" | Remove it from the share sheet |
+
+The Messages menu is grouped into View-once media, Disappearing messages, Unsent messages, Edits, Screenshots, Chat tools and Inbox cleanup. Tap the ⓘ next to a less obvious option (view once, disappearing messages, unsent messages, edit history, screenshots) for a short explanation.
 
 All chat tools live in one InstaEclipse button in the chat header, next to the back arrow.
 
@@ -131,8 +133,9 @@ All chat tools live in one InstaEclipse button in the chat header, next to the b
 
 | Feature | What it does |
 |---|---|
-| Download posts, reels and stories | Single photos, full carousels, reels, and stories (your own included, with music), always at the best quality available. A carousel offers the slide on screen, all slides, or a pick |
+| Download posts, reels and stories | Single photos, full carousels, reels, and stories (your own included, with music), always at the best quality available. A carousel offers the slide on screen, all slides, or a pick. If the post menu can't reach the post directly, downloads fall back to the post it came from instead of failing with "Media not found" |
 | Download a whole profile | Download all of a profile's posts, or just the newest 12, 30, 50, 100 or any number, from its ⋮ menu |
+| Save cover image | For a video or reel, the menu offers Save cover image (Instagram's cover image, the thumbnail, as a photo), Download video and Save video frame. The cover image is not a frame of the video: use Save video frame to pick one |
 | Save video frame | Step through a video one frame at a time and save the frame as a full-resolution PNG, in true colors |
 | Download profile pictures | Long press a profile picture to see the full-size original, square, and save it |
 | Audio only | Save just the audio of a video or reel as .m4a, including a post's music |
@@ -318,7 +321,7 @@ All chat tools live in one InstaEclipse button in the chat header, next to the b
 
 | | |
 |---|---|
-| **Module** | `com.ps.instaeclipse` **1.0** |
+| **Module** | `com.ps.instaeclipse` **1.1** |
 | **Tested on** | Instagram `456.0.0.24.78` (456.x) |
 | **Get this version** | [Instagram 456.0.0.24.78 on APKMirror](https://www.apkmirror.com/apk/instagram/instagram-instagram/instagram-456-0-0-24-78-release/) |
 | **Survives updates** | DexKit resolves targets at runtime; a major Instagram update can still break features until patched |

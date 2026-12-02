@@ -56,6 +56,21 @@
                 android:visibility="gone" />
         </LinearLayout>
 
+        <ImageView
+            android:id="@+id/iv_info"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="4dp"
+            android:padding="8dp"
+            android:src="@drawable/ic_info"
+            android:scaleType="centerInside"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:focusable="true"
+            android:visibility="gone"
+            android:contentDescription="@string/ie_info_cd"
+            app:tint="?attr/colorOnSurfaceVariant" />
+
         <com.google.android.material.materialswitch.MaterialSwitch
             android:id="@+id/sw_toggle"
             android:layout_width="wrap_content"

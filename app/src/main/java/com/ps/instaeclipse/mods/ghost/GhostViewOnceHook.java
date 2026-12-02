@@ -94,6 +94,9 @@ public class GhostViewOnceHook {
                 // "raven_media" on 447 / hardcoded "visual_item_seen" on 436). Skipping it
                 // suppresses just the view-once "seen/opened" report; voice/other sends are
                 // different methods and are untouched.
+                // permanentViewMode does NOT skip this handler (it is inlined into IG's visual message
+                // handler, so skipping it left the native Save waiting forever). Its "seen" report is
+                // dropped at the network layer instead (IGNetworkInterceptor).
                 if (FeatureFlags.isGhostViewOnce) param.setResult(null);
             }
         };

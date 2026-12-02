@@ -31,6 +31,7 @@
     <string name="ie_download_ceiling">Beste, bis %1$dp</string>
     <string name="ie_hidden_state_unavailable">Status der verborgenen Chats konnte nicht gelesen werden. Die gespeicherte Datei bleibt erhalten; es werden keine neuen Änderungen vorgenommen.</string>
     <string name="ie_chat_gesture_hint">Lange auf den Unterhaltungstitel drücken und „Diesen Chat verbergen“ wählen. Falls nicht verfügbar: „Schaltfläche Chat verbergen anzeigen“ aktivieren und zum Chat zurückkehren. „Aktionen für den aktuellen Chat“ funktioniert nur, solange dieser Chat hinter diesen Einstellungen geöffnet bleibt. Beide Kopfzeilen-Schaltflächen sind standardmäßig aus und unabhängig steuerbar. Verbergen filtert nur unterstützte Posteingangslisten; Suche, Benachrichtigungen, Teilen-Vorschläge und direkter Einstieg können Chats weiterhin zeigen.</string>
+    <string name="ie_save_cover_image">Titelbild speichern</string>
     <string name="ie_save_video_frame">Videobild speichern</string>
     <string name="ie_download_video">Video herunterladen</string>
     <string name="ie_frame_help">Wähle ein Bild mit dem Schieberegler. Es wird nur das PNG in voller Auflösung gespeichert; das temporäre Video wird beim Speichern oder Schließen entfernt.</string>
@@ -55,4 +56,20 @@
     <string name="ie_unsent_copy_removed">Lokale gespeicherte Kopie entfernt.</string>
     <string name="ie_unsent_copy_stale">Dieser gespeicherte Eintrag ist nicht mehr verfügbar. Die Historie wurde aktualisiert.</string>
     <string name="ie_unsent_copy_remove_failed">Entfernen konnte nicht gespeichert werden. Die Kopie wird noch angezeigt; erneut versuchen.</string>
+    <string name="ie_msg_group_view_once">Einmal-Medien</string>
+    <string name="ie_msg_group_vanish">Verschwindende Nachrichten</string>
+    <string name="ie_msg_group_unsend">Zurückgezogene Nachrichten</string>
+    <string name="ie_msg_group_edits">Bearbeitungen</string>
+    <string name="ie_msg_group_screenshots">Screenshots</string>
+    <string name="ie_msg_group_chat_tools">Chat-Tools</string>
+    <string name="ie_msg_group_inbox">Inbox aufräumen</string>
+    <string name="ie_msg_screenshots_hint">Screenshots in DMs brauchen zusätzlich Ghost-Modus › Screenshot-Erkennung umgehen, sonst kann die andere Person benachrichtigt werden.</string>
+    <string name="ie_info_cd">Mehr Infos</string>
+    <string name="ie_info_hide_view_once">Normalerweise meldet Instagram dem Absender, wenn du sein Einmal-Foto oder -Video öffnest. Ist dies aktiv, wird diese „Geöffnet“-Meldung nicht gesendet. Das Medium verschwindet danach trotzdem normal; um es im Chat zu behalten, nutze „Einmal-Medien dauerhaft speichern“ (das blockiert die Meldung selbst).</string>
+    <string name="ie_info_permanent_view">Als Einmal- oder Zweimal-Ansicht gesendete Fotos und Videos werden wie normale Medien angezeigt: Sie bleiben im Chat, lassen sich erneut öffnen und speichern. Dafür wird auch die „Gesehen/Geöffnet“-Meldung blockiert (selbst wenn „Einmal ansehen“ verbergen aus ist), sonst würde Instagram das Medium auf dem Server verbrauchen. Der Absender sieht es nicht als geöffnet. Experimentell: funktioniert evtl. nicht mit jeder Instagram-Version.</string>
+    <string name="ie_info_keep_disappearing">Nachrichten aus dem Vanish-Modus werden nach dem Ansehen nicht mehr aus deinem Chat gelöscht. Sie bleiben sichtbar, bis du sie selbst entfernst.</string>
+    <string name="ie_info_allow_screenshots">Instagram blockiert Screenshots und Bildschirmaufnahmen in manchen Chats und bei Einmal-Medien. Das hebt die Sperre auf deinem Gerät auf. Damit die andere Person nicht benachrichtigt wird, aktiviere zusätzlich Ghost-Modus › Screenshot-Erkennung umgehen.</string>
+    <string name="ie_info_bypass_screenshot">Verhindert, dass Instagram der anderen Person meldet, wenn du einen Screenshot von einem Chat oder Einmal-Medium machst. Um überhaupt Screenshots machen zu können, aktiviere zusätzlich Nachrichten › Screenshots in DMs erlauben.</string>
+    <string name="ie_info_keep_unsent">Wenn jemand eine Nachricht zurückzieht, wird eine private Kopie pro Chat auf deinem Gerät gespeichert. Du kannst sie später unter „Nicht gesendete Nachrichten“ lesen. Der Absender wird nicht benachrichtigt.</string>
+    <string name="ie_info_edit_history">Wenn jemand eine Nachricht bearbeitet, bleiben die früheren Versionen erhalten, damit du sehen kannst, was vorher dort stand.</string>
 </resources>

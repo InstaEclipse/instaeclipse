@@ -171,7 +171,8 @@ final class SelectedMediaDownloads {
         ArrayList<CharSequence> labels = new ArrayList<>();
         ArrayList<Choice> choices = new ArrayList<>();
         if (captured.media.imageUrl != null) {
-            labels.add(I18n.t(ctx, R.string.ig_story_download_photo));
+            // For a video this is Instagram's cover image, not a frame of the video.
+            labels.add(I18n.t(ctx, captured.video != null ? R.string.ie_save_cover_image : R.string.ig_story_download_photo));
             choices.add(Choice.PHOTO);
         }
         if (captured.video != null) {

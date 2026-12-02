@@ -146,7 +146,9 @@ public class IGNetworkInterceptor {
                                     if (FeatureFlags.isGhostScreenshot) {
                                         shouldDrop |= uri.getPath().endsWith("/screenshot/") || uri.getPath().endsWith("/ephemeral_screenshot/");
                                     }
-                                    if (FeatureFlags.isGhostViewOnce) {
+                                    // permanentViewMode: a "seen"/"replayed" report makes the server consume the
+                                    // media (no URL after restart/account switch), so it must not be sent either.
+                                    if (FeatureFlags.isGhostViewOnce || FeatureFlags.permanentViewMode) {
                                         shouldDrop |= uri.getPath().endsWith("/item_replayed/");
                                         shouldDrop |= (uri.getPath().contains("/direct") && uri.getPath().endsWith("/item_seen/"));
                                     }

@@ -33,6 +33,7 @@
     <string name="ie_download_ceiling">Best, up to %1$dp</string>
     <string name="ie_hidden_state_unavailable">Hidden-chat state could not be read. The saved file is preserved; no new changes will be made.</string>
     <string name="ie_chat_gesture_hint">Long-press the conversation title, then choose Hide this chat. If unavailable, enable Show Hide Chat button and return to the chat. Current chat actions works only while that chat stays open behind these settings. Both header buttons are off by default and controlled independently. Hiding only filters supported inbox lists; search, notifications, sharing suggestions and direct entry may still expose chats.</string>
+    <string name="ie_save_cover_image">Save cover image</string>
     <string name="ie_save_video_frame">Save video frame</string>
     <string name="ie_download_video">Download video</string>
     <string name="ie_frame_help">Choose a frame with the slider. Only the full-resolution PNG is saved; the temporary video is removed when you save or close.</string>
@@ -57,4 +58,20 @@
     <string name="ie_unsent_copy_removed">Local saved copy removed.</string>
     <string name="ie_unsent_copy_stale">This saved entry is no longer available. The history was refreshed.</string>
     <string name="ie_unsent_copy_remove_failed">Could not save the removal. The saved copy is still shown; try again.</string>
+    <string name="ie_msg_group_view_once">View-once media</string>
+    <string name="ie_msg_group_vanish">Disappearing messages</string>
+    <string name="ie_msg_group_unsend">Unsent messages</string>
+    <string name="ie_msg_group_edits">Edits</string>
+    <string name="ie_msg_group_screenshots">Screenshots</string>
+    <string name="ie_msg_group_chat_tools">Chat tools</string>
+    <string name="ie_msg_group_inbox">Inbox cleanup</string>
+    <string name="ie_msg_screenshots_hint">Screenshots in DMs also need Ghost Mode › Bypass Screenshot Detection, otherwise the other person may be notified.</string>
+    <string name="ie_info_cd">More info</string>
+    <string name="ie_info_hide_view_once">Normally Instagram tells the sender when you open their view-once photo or video. With this on, that “opened” notice is not sent. The media is still consumed normally; to keep it in the chat, use Unlock View-Once/Twice (it blocks the notice on its own).</string>
+    <string name="ie_info_permanent_view">Photos and videos sent as view-once or view-twice are shown like normal media, so they stay in the chat and can be opened again and saved. To make this work, the “seen/opened” notice is also blocked (even if Hide View Once Opened is off), otherwise Instagram would use up the media on its server. The sender will not see it as opened. Experimental: it may not work with every Instagram version.</string>
+    <string name="ie_info_keep_disappearing">Messages from Vanish Mode are no longer deleted from your chat after you have seen them. They stay visible until you remove them yourself.</string>
+    <string name="ie_info_allow_screenshots">Instagram blocks screenshots and screen recording in some chats and for view-once media. This lifts that block on your device. To also keep the other person from being notified, turn on Ghost Mode › Bypass Screenshot Detection.</string>
+    <string name="ie_info_bypass_screenshot">Stops Instagram from telling the other person when you take a screenshot of a chat or view-once media. To be able to take screenshots at all, also turn on Messages › Allow Screenshots in DMs.</string>
+    <string name="ie_info_keep_unsent">When someone unsends a message, a private copy is saved on your device, grouped per chat. You can read it later under Unsent Messages. The sender is not notified.</string>
+    <string name="ie_info_edit_history">When someone edits a message, the earlier versions are kept so you can see what it said before.</string>
 </resources>

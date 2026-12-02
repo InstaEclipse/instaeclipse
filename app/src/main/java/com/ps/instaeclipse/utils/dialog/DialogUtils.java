@@ -176,8 +176,8 @@ public class DialogUtils {
         // ---- PRIVACY ---- ghost, messages, hidden chats, lock, ads/tracking, location, distraction-free
         mainLayout.addView(sectionHeader(context, I18n.t(context, R.string.feat_group_privacy)));
         LinearLayout privacy = createGroupCard(context);
-        privacy.addView(createMenuRow(context, R.drawable.ic_eye, I18n.t(context, R.string.ig_dialog_menu_ghost_settings), A_PRIVACY, () -> showGhostOptions(context), onCount(context, "isGhostSeen", "isGhostTyping", "isGhostStory", "isGhostLive", "isGhostScreenshot", "isGhostViewOnce", "readReceiptChats", "spoofLastSeen", "airplaneMode")));
-        privacy.addView(createMenuRow(context, R.drawable.ic_chat, I18n.t(context, R.string.menu_messages), A_PRIVACY, () -> showMessagesOptions(context), onCount(context, "keepEphemeralMessages", "keepUnsentMessages", "keepEditHistory", "jumpToFirstMessage", "confirmCalls", "allowScreenshots", "permanentViewMode", "translateMessages", "bulkUnsend", "chatExport", "hideNotesTray", "hideDmSuggestions", "hideDmBlend", "hideShareCreateGroup")));
+        privacy.addView(createMenuRow(context, R.drawable.ic_eye, I18n.t(context, R.string.ig_dialog_menu_ghost_settings), A_PRIVACY, () -> showGhostOptions(context), onCount(context, "isGhostSeen", "isGhostTyping", "isGhostStory", "isGhostLive", "isGhostScreenshot", "readReceiptChats", "spoofLastSeen", "airplaneMode")));
+        privacy.addView(createMenuRow(context, R.drawable.ic_chat, I18n.t(context, R.string.menu_messages), A_PRIVACY, () -> showMessagesOptions(context), onCount(context, "isGhostViewOnce", "keepEphemeralMessages", "keepUnsentMessages", "keepUnsentInChat", "showDeletedMessagesButton", "keepEditHistory", "jumpToFirstMessage", "confirmCalls", "allowScreenshots", "permanentViewMode", "translateMessages", "bulkUnsend", "chatExport", "hideNotesTray", "hideDmSuggestions", "hideDmBlend", "hideShareCreateGroup")));
         privacy.addView(createMenuRow(context, R.drawable.ic_eye_off, I18n.t(context, R.string.ig_hide_chats_title), A_PRIVACY, () -> showHideChatsOptions(context), onCount(context, "hideSpecificChats")));
         privacy.addView(createMenuRow(context, R.drawable.ic_shield, I18n.t(context, R.string.ig_dialog_misc_lock_section), A_PRIVACY, () -> showLockOptions(context), onCount(context, "lockDirectMessages", "lockWholeApp", "lockSavedCollections", "lockUseFingerprint")));
         privacy.addView(createMenuRow(context, R.drawable.ic_block, I18n.t(context, R.string.menu_ads_tracking), A_PRIVACY, () -> showAdOptions(context), onCount(context, "isAdBlockEnabled", "isAnalyticsBlocked", "disableTrackingLinks", "disableSearchHistory")));
@@ -234,6 +234,34 @@ public class DialogUtils {
         header.setLetterSpacing(0.08f);
         header.setPadding(20, 22, 16, 10);
         return header;
+    }
+
+    /** Small muted explanatory line under a card. */
+    private static TextView sectionHint(Context context, String text) {
+        TextView hint = new TextView(context);
+        hint.setText(text);
+        hint.setTextColor(C_TEXT2);
+        hint.setTextSize(12);
+        hint.setPadding(20, 8, 16, 4);
+        return hint;
+    }
+
+    /** Adds an ⓘ icon to a switch row; tapping it explains the option (title = the row's label). */
+    private static ToggleRow withInfo(Context context, ToggleRow row, int infoRes) {
+        android.widget.ImageView icon = new android.widget.ImageView(context);
+        Drawable d = loadModuleIcon(R.drawable.ic_info, C_TEXT2);
+        if (d != null) icon.setImageDrawable(d);
+        icon.setScaleType(android.widget.ImageView.ScaleType.CENTER_INSIDE);
+        int pad = dp(context, 9);
+        icon.setPadding(pad, pad, pad, pad);
+        icon.setLayoutParams(new LinearLayout.LayoutParams(dp(context, 40), dp(context, 40)));
+        icon.setBackground(rowRipple(context, dp(context, 20)));
+        icon.setContentDescription(I18n.t(context, R.string.ie_info_cd));
+        icon.setClickable(true);
+        icon.setFocusable(true);
+        icon.setOnClickListener(v -> showSimpleDialog(context, row.label(), I18n.t(context, infoRes)));
+        row.addInfoIcon(icon);
+        return row;
     }
 
     private static LinearLayout createGroupCard(Context context) {
@@ -1124,8 +1152,7 @@ public class DialogUtils {
                 flagSwitch(context, R.drawable.ic_chat, "#5E5CE6", R.string.ig_dialog_ghost_hide_typing, "isGhostTyping", refreshGhostEmoji),
                 flagSwitch(context, R.drawable.ic_story_ring, "#5E5CE6", R.string.ig_dialog_ghost_hide_story_views, "isGhostStory", refreshGhostEmoji),
                 flagSwitch(context, R.drawable.ic_live, "#5E5CE6", R.string.ig_dialog_ghost_hide_live_presence, "isGhostLive", refreshGhostEmoji),
-                flagSwitch(context, R.drawable.ic_camera, "#5E5CE6", R.string.ig_dialog_ghost_bypass_screenshot, "isGhostScreenshot", refreshGhostEmoji),
-                flagSwitch(context, R.drawable.ic_eye_off, "#5E5CE6", R.string.ig_dialog_ghost_hide_view_once, "isGhostViewOnce", refreshGhostEmoji));
+                withInfo(context, flagSwitch(context, R.drawable.ic_camera, "#5E5CE6", R.string.ig_dialog_ghost_bypass_screenshot, "isGhostScreenshot", refreshGhostEmoji), R.string.ie_info_bypass_screenshot));
 
         // Outside the master switch: last-seen spoofing and airplane mode.
         layout.addView(createDivider(context));
@@ -1138,35 +1165,64 @@ public class DialogUtils {
         showSectionDialog(context, I18n.t(context, R.string.ig_dialog_section_ghost_mode), layout, () -> {});
     }
 
-    /** DM extras: keep disappearing/unsent messages, edit history, chat tools, inbox cleanup. */
+    /** DM extras, grouped: view-once, vanish, unsent, edits, screenshots, chat tools, inbox cleanup. */
     private static void showMessagesOptions(Context context) {
         LinearLayout layout = createSwitchLayout(context);
+
+        layout.addView(sectionHeader(context, I18n.t(context, R.string.ie_msg_group_view_once)));
+        // Hide View Once Opened is a quick-toggle option, so keep the ghost emoji in sync.
+        Runnable refreshGhostEmoji = () -> {
+            Activity activity = UIHookManager.getCurrentActivity();
+            if (activity != null) {
+                GhostEmojiManager.addGhostEmojiNextToInbox(activity, GhostModeUtils.isGhostModeActive());
+            }
+        };
         layout.addView(cardOf(context,
-                flagSwitch(context, R.drawable.ic_timer, "#5E5CE6", R.string.ig_dialog_ghost_keep_disappearing, "keepEphemeralMessages"),
-                flagSwitch(context, R.drawable.ic_chat, "#5E5CE6", R.string.ig_dialog_ghost_keep_unsent, "keepUnsentMessages", () -> {
+                withInfo(context, flagSwitch(context, R.drawable.ic_eye_off, "#5E5CE6", R.string.ig_dialog_ghost_hide_view_once, "isGhostViewOnce", refreshGhostEmoji), R.string.ie_info_hide_view_once),
+                withInfo(context, flagSwitch(context, R.drawable.ic_eye, "#5E5CE6", R.string.ig_dialog_ghost_permanent_view_once, "permanentViewMode"), R.string.ie_info_permanent_view)));
+
+        layout.addView(sectionHeader(context, I18n.t(context, R.string.ie_msg_group_vanish)));
+        layout.addView(cardOf(context,
+                withInfo(context, flagSwitch(context, R.drawable.ic_timer, "#5E5CE6", R.string.ig_dialog_ghost_keep_disappearing, "keepEphemeralMessages"), R.string.ie_info_keep_disappearing)));
+
+        layout.addView(sectionHeader(context, I18n.t(context, R.string.ie_msg_group_unsend)));
+        layout.addView(cardOf(context,
+                withInfo(context, flagSwitch(context, R.drawable.ic_chat, "#5E5CE6", R.string.ig_dialog_ghost_keep_unsent, "keepUnsentMessages", () -> {
                     com.ps.instaeclipse.mods.ghost.KeepUnsentMessagesHook.onSettingsChanged();
                     com.ps.instaeclipse.mods.ghost.ConversationMenuHook.refreshAll();
-                }),
-                flagSwitch(context, R.drawable.ic_chat, "#5E5CE6", R.string.ie_keep_unsent_in_chat, "keepUnsentInChat",
-                        com.ps.instaeclipse.mods.ghost.KeepUnsentMessagesHook::onSettingsChanged),
+                }), R.string.ie_info_keep_unsent),
+                withInfo(context, flagSwitch(context, R.drawable.ic_chat, "#5E5CE6", R.string.ie_keep_unsent_in_chat, "keepUnsentInChat",
+                        com.ps.instaeclipse.mods.ghost.KeepUnsentMessagesHook::onSettingsChanged), R.string.ie_keep_unsent_in_chat_hint),
                 flagSwitch(context, R.drawable.ic_delete, "#5E5CE6", R.string.ie_show_deleted_button, "showDeletedMessagesButton",
                         com.ps.instaeclipse.mods.ghost.ConversationMenuHook::refreshAll),
+                createActionRow(context, R.drawable.ic_chat, I18n.t(context, R.string.ig_dialog_unsent_title), "#5E5CE6", v -> showUnsentMessages(context))));
+
+        layout.addView(sectionHeader(context, I18n.t(context, R.string.ie_msg_group_edits)));
+        layout.addView(cardOf(context,
+                withInfo(context, flagSwitch(context, R.drawable.ic_chat, "#5E5CE6", R.string.ig_dialog_ghost_edit_history, "keepEditHistory"), R.string.ie_info_edit_history)));
+
+        layout.addView(sectionHeader(context, I18n.t(context, R.string.ie_msg_group_screenshots)));
+        layout.addView(cardOf(context,
+                withInfo(context, flagSwitch(context, R.drawable.ic_camera, "#5E5CE6", R.string.ig_dialog_ghost_allow_screenshots_dms, "allowScreenshots"), R.string.ie_info_allow_screenshots)));
+        layout.addView(sectionHint(context, I18n.t(context, R.string.ie_msg_screenshots_hint)));
+
+        layout.addView(sectionHeader(context, I18n.t(context, R.string.ie_msg_group_chat_tools)));
+        layout.addView(cardOf(context,
                 createActionRow(context, R.drawable.ic_chat, I18n.t(context, R.string.ie_chat_actions), "#5E5CE6",
                         v -> com.ps.instaeclipse.mods.ghost.ConversationMenuHook.show(activityOf(context))),
-                createActionRow(context, R.drawable.ic_chat, I18n.t(context, R.string.ig_dialog_unsent_title), "#5E5CE6", v -> showUnsentMessages(context)),
-                flagSwitch(context, R.drawable.ic_chat, "#5E5CE6", R.string.ig_dialog_ghost_edit_history, "keepEditHistory"),
                 flagSwitch(context, R.drawable.ic_jump_first, "#5E5CE6", R.string.ig_dialog_ghost_jump_first, "jumpToFirstMessage"),
                 flagSwitch(context, R.drawable.ic_shield, "#5E5CE6", R.string.ig_call_confirm, "confirmCalls"),
-                flagSwitch(context, R.drawable.ic_camera, "#5E5CE6", R.string.ig_dialog_ghost_allow_screenshots_dms, "allowScreenshots"),
-                flagSwitch(context, R.drawable.ic_eye, "#5E5CE6", R.string.ig_dialog_ghost_permanent_view_once, "permanentViewMode"),
                 flagSwitch(context, R.drawable.ic_chat, "#5E5CE6", R.string.ig_dialog_translate_messages, "translateMessages"),
                 flagSwitch(context, R.drawable.ic_chat, "#5E5CE6", R.string.ig_dialog_bulk_unsend, "bulkUnsend"),
-                flagSwitch(context, R.drawable.ic_download, "#5E5CE6", R.string.ig_dialog_ghost_chat_export, "chatExport"),
+                flagSwitch(context, R.drawable.ic_download, "#5E5CE6", R.string.ig_dialog_ghost_chat_export, "chatExport")));
+
+        layout.addView(sectionHeader(context, I18n.t(context, R.string.ie_msg_group_inbox)));
+        layout.addView(cardOf(context,
                 flagSwitch(context, R.drawable.ic_block, "#5E5CE6", R.string.ig_dialog_distraction_hide_notes_tray, "hideNotesTray"),
                 flagSwitch(context, R.drawable.ic_block, "#5E5CE6", R.string.ig_hide_dm_suggestions, "hideDmSuggestions"),
                 flagSwitch(context, R.drawable.ic_block, "#5E5CE6", R.string.ig_dialog_hide_dm_blend, "hideDmBlend"),
                 flagSwitch(context, R.drawable.ic_block, "#5E5CE6", R.string.ig_dialog_misc_hide_share_create_group, "hideShareCreateGroup")));
-        layout.addView(createInfoSection(context, "", I18n.t(context, R.string.ie_keep_unsent_in_chat_hint)));
+
         showSectionDialog(context, I18n.t(context, R.string.menu_messages), layout, () -> {});
     }
 
@@ -3162,6 +3218,11 @@ public class DialogUtils {
             addView(toggle);
             setOnClickListener(v -> { if (isEnabled()) toggle.setChecked(!toggle.isChecked()); });
         }
+
+        String label() { return labelView.getText().toString(); }
+
+        /** Inserts a view (e.g. an ⓘ icon) between the label and the switch. */
+        void addInfoIcon(View icon) { addView(icon, indexOfChild(toggle)); }
 
         boolean isChecked() { return toggle.isChecked(); }
         void setChecked(boolean checked) { toggle.setChecked(checked); }

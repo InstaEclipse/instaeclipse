@@ -389,6 +389,8 @@ public class FeaturesFragment extends Fragment {
         public boolean isNav;
         /** Main-menu row: rendered as a standalone rounded card. */
         public boolean isCategory;
+        /** Short explanation; when set, the row shows an ⓘ icon that opens it in a dialog. */
+        public String info;
         /** Sub-menu this main-menu row opens (used to recompute its count). */
         Category category;
     }
@@ -406,6 +408,7 @@ public class FeaturesFragment extends Fragment {
         TextView tvSubtitle;
         ImageView ivIcon;
         ImageView ivChevron;
+        ImageView ivInfo;
         MaterialSwitch swToggle;
         MaterialCardView cardView;
         ItemViewHolder(View v) {
@@ -413,6 +416,7 @@ public class FeaturesFragment extends Fragment {
             tvTitle = v.findViewById(R.id.tv_title);
             tvSubtitle = v.findViewById(R.id.tv_subtitle);
             ivChevron = v.findViewById(R.id.iv_chevron);
+            ivInfo = v.findViewById(R.id.iv_info);
             ivIcon = v.findViewById(R.id.iv_icon);
             swToggle = v.findViewById(R.id.sw_toggle);
             cardView = (MaterialCardView) v;
@@ -503,6 +507,19 @@ public class FeaturesFragment extends Fragment {
                     itemHolder.tvSubtitle.setVisibility(View.GONE);
                 }
                 itemHolder.ivChevron.setVisibility(item.isNav ? View.VISIBLE : View.GONE);
+
+                // ⓘ icon: opens a short explanation; its own click, so the row itself doesn't toggle
+                if (item.info != null) {
+                    itemHolder.ivInfo.setVisibility(View.VISIBLE);
+                    itemHolder.ivInfo.setOnClickListener(v -> new MaterialAlertDialogBuilder(v.getContext())
+                            .setTitle(item.title)
+                            .setMessage(item.info)
+                            .setPositiveButton(getString(R.string.ig_dialog_ok), null)
+                            .show());
+                } else {
+                    itemHolder.ivInfo.setVisibility(View.GONE);
+                    itemHolder.ivInfo.setOnClickListener(null);
+                }
 
                 // Main-menu rows are standalone rounded cards with a small gap; sub-menu rows stay segmented
                 ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) itemHolder.itemView.getLayoutParams();
@@ -793,6 +810,12 @@ public class FeaturesFragment extends Fragment {
         return item;
     }
 
+    /** Adds an ⓘ explanation (string resource) to a row. */
+    private FeatureItem withInfo(FeatureItem item, int infoRes) {
+        item.info = getString(infoRes);
+        return item;
+    }
+
     private FeatureItem createSwitchWithDependency(String title, String prefKey, String dependsOn) {
         FeatureItem item = createSwitch(title, prefKey);
         item.dependsOn = dependsOn;
@@ -1079,14 +1102,13 @@ public class FeaturesFragment extends Fragment {
         defs.add(Arrays.asList(
                 createMasterSwitch(getString(R.string.ig_dialog_enable_disable_all), Arrays.asList(
                         "isGhostSeen", "isGhostTyping", "isGhostStory", "isGhostLive",
-                        "isGhostScreenshot", "isGhostViewOnce"
+                        "isGhostScreenshot"
                 )),
                 createSwitch(R.drawable.ic_eye_off, "#5E5CE6", getString(R.string.ig_dialog_ghost_hide_dm_seen), "isGhostSeen"),
                 createSwitch(R.drawable.ic_chat, "#5E5CE6", getString(R.string.ig_dialog_ghost_hide_typing), "isGhostTyping"),
                 createSwitch(R.drawable.ic_story_ring, "#5E5CE6", getString(R.string.ig_dialog_ghost_hide_story_views), "isGhostStory"),
                 createSwitch(R.drawable.ic_live, "#5E5CE6", getString(R.string.ig_dialog_ghost_hide_live_presence), "isGhostLive"),
-                createSwitch(R.drawable.ic_camera, "#5E5CE6", getString(R.string.ig_dialog_ghost_bypass_screenshot), "isGhostScreenshot"),
-                createSwitch(R.drawable.ic_eye_off, "#5E5CE6", getString(R.string.ig_dialog_ghost_hide_view_once), "isGhostViewOnce")
+                withInfo(createSwitch(R.drawable.ic_camera, "#5E5CE6", getString(R.string.ig_dialog_ghost_bypass_screenshot), "isGhostScreenshot"), R.string.ie_info_bypass_screenshot)
         ));
 
         // Outside the master switch
@@ -1115,20 +1137,45 @@ public class FeaturesFragment extends Fragment {
     private List<Object> buildMessagesDefs() {
         List<Object> defs = new ArrayList<>();
 
-        defs.add(getString(R.string.feat_features));
+        defs.add(getString(R.string.ie_msg_group_view_once));
         defs.add(Arrays.asList(
-                createSwitch(R.drawable.ic_timer, "#5E5CE6", getString(R.string.ig_dialog_ghost_keep_disappearing), "keepEphemeralMessages"),
-                createSwitch(R.drawable.ic_chat, "#5E5CE6", getString(R.string.ig_dialog_ghost_keep_unsent), "keepUnsentMessages"),
-                createSwitch(R.drawable.ic_chat, "#5E5CE6", getString(R.string.ie_keep_unsent_in_chat), "keepUnsentInChat"),
-                createSwitch(R.drawable.ic_delete, "#5E5CE6", getString(R.string.ie_show_deleted_button), "showDeletedMessagesButton"),
-                createSwitch(R.drawable.ic_chat, "#5E5CE6", getString(R.string.ig_dialog_ghost_edit_history), "keepEditHistory"),
+                withInfo(createSwitch(R.drawable.ic_eye_off, "#5E5CE6", getString(R.string.ig_dialog_ghost_hide_view_once), "isGhostViewOnce"), R.string.ie_info_hide_view_once),
+                withInfo(createSwitch(R.drawable.ic_eye, "#5E5CE6", getString(R.string.ig_dialog_ghost_permanent_view_once), "permanentViewMode"), R.string.ie_info_permanent_view)
+        ));
+
+        defs.add(getString(R.string.ie_msg_group_vanish));
+        defs.add(Arrays.asList(
+                withInfo(createSwitch(R.drawable.ic_timer, "#5E5CE6", getString(R.string.ig_dialog_ghost_keep_disappearing), "keepEphemeralMessages"), R.string.ie_info_keep_disappearing)
+        ));
+
+        defs.add(getString(R.string.ie_msg_group_unsend));
+        defs.add(Arrays.asList(
+                withInfo(createSwitch(R.drawable.ic_chat, "#5E5CE6", getString(R.string.ig_dialog_ghost_keep_unsent), "keepUnsentMessages"), R.string.ie_info_keep_unsent),
+                withInfo(createSwitch(R.drawable.ic_chat, "#5E5CE6", getString(R.string.ie_keep_unsent_in_chat), "keepUnsentInChat"), R.string.ie_keep_unsent_in_chat_hint),
+                createSwitch(R.drawable.ic_delete, "#5E5CE6", getString(R.string.ie_show_deleted_button), "showDeletedMessagesButton")
+        ));
+
+        defs.add(getString(R.string.ie_msg_group_edits));
+        defs.add(Arrays.asList(
+                withInfo(createSwitch(R.drawable.ic_chat, "#5E5CE6", getString(R.string.ig_dialog_ghost_edit_history), "keepEditHistory"), R.string.ie_info_edit_history)
+        ));
+
+        defs.add(getString(R.string.ie_msg_group_screenshots));
+        FeatureItem allowScreenshots = withInfo(createSwitch(R.drawable.ic_camera, "#5E5CE6", getString(R.string.ig_dialog_ghost_allow_screenshots_dms), "allowScreenshots"), R.string.ie_info_allow_screenshots);
+        allowScreenshots.subtitle = getString(R.string.ie_msg_screenshots_hint);
+        defs.add(Arrays.asList(allowScreenshots));
+
+        defs.add(getString(R.string.ie_msg_group_chat_tools));
+        defs.add(Arrays.asList(
                 createSwitch(R.drawable.ic_jump_first, "#5E5CE6", getString(R.string.ig_dialog_ghost_jump_first), "jumpToFirstMessage"),
                 createSwitch(R.drawable.ic_shield, "#5E5CE6", getString(R.string.ig_call_confirm), "confirmCalls"),
-                createSwitch(R.drawable.ic_camera, "#5E5CE6", getString(R.string.ig_dialog_ghost_allow_screenshots_dms), "allowScreenshots"),
-                createSwitch(R.drawable.ic_eye, "#5E5CE6", getString(R.string.ig_dialog_ghost_permanent_view_once), "permanentViewMode"),
                 createSwitch(R.drawable.ic_chat, "#5E5CE6", getString(R.string.ig_dialog_translate_messages), "translateMessages"),
                 createSwitch(R.drawable.ic_chat, "#5E5CE6", getString(R.string.ig_dialog_bulk_unsend), "bulkUnsend"),
-                createSwitch(R.drawable.ic_download, "#5E5CE6", getString(R.string.ig_dialog_ghost_chat_export), "chatExport"),
+                createSwitch(R.drawable.ic_download, "#5E5CE6", getString(R.string.ig_dialog_ghost_chat_export), "chatExport")
+        ));
+
+        defs.add(getString(R.string.ie_msg_group_inbox));
+        defs.add(Arrays.asList(
                 createSwitch(R.drawable.ic_block, "#5E5CE6", getString(R.string.ig_dialog_distraction_hide_notes_tray), "hideNotesTray"),
                 createSwitch(R.drawable.ic_block, "#5E5CE6", getString(R.string.ig_hide_dm_suggestions), "hideDmSuggestions"),
                 createSwitch(R.drawable.ic_block, "#5E5CE6", getString(R.string.ig_dialog_hide_dm_blend), "hideDmBlend"),

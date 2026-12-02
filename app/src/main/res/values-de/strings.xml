@@ -176,14 +176,14 @@
     <string name="ig_dialog_ghost_hide_live_presence">Live-Anwesenheit verbergen</string>
     <string name="ig_dialog_ghost_allow_screenshots_dms">Screenshots in DMs erlauben</string>
     <string name="ig_dialog_ghost_bypass_screenshot">Screenshot-Erkennung umgehen</string>
-    <string name="ig_dialog_ghost_hide_view_once">„Einmal ansehen" verbergen</string>
+    <string name="ig_dialog_ghost_hide_view_once">„Einmal ansehen“ verbergen</string>
     <string name="ig_dialog_ghost_permanent_view_once">Einmal-Medien dauerhaft speichern (Instabil)</string>
     <string name="ig_dialog_ghost_keep_disappearing">Verschwindende Nachrichten behalten</string>
     <string name="ig_dialog_customize_quick_toggle">Schnellschalter anpassen</string>
     <string name="ig_dialog_quick_hide_seen">DM-Gelesen-Status verbergen einschließen</string>
     <string name="ig_dialog_quick_hide_typing">Tippindikator verbergen einschließen</string>
     <string name="ig_dialog_quick_disable_screenshot">Screenshot-Erkennung umgehen einschließen</string>
-    <string name="ig_dialog_quick_hide_view_once">„Einmal ansehen" verbergen einschließen</string>
+    <string name="ig_dialog_quick_hide_view_once">„Einmal ansehen“ verbergen einschließen</string>
     <string name="ig_dialog_quick_hide_story_seen">Story-Aufrufe verbergen einschließen</string>
     <string name="ig_dialog_quick_hide_live_seen">Live-Anwesenheit verbergen einschließen</string>
     <string name="ig_dialog_quick_keep_ephemeral">Verschwindende Nachrichten behalten einschließen</string>
@@ -366,7 +366,7 @@
     <string name="ig_dialog_misc_show_feature_toasts">Funktionsbenachrichtigungen anzeigen</string>
     <string name="ig_dialog_misc_show_follower_toast">Follower-Benachrichtigung anzeigen</string>
     <string name="ig_dialog_misc_view_story_mentions">Story-Erwähnungen anzeigen</string>
-    <string name="ig_dialog_misc_disable_discover_people">„Menschen entdecken" deaktivieren</string>
+    <string name="ig_dialog_misc_disable_discover_people">„Menschen entdecken“ deaktivieren</string>
     <string name="ig_dialog_misc_copy_comment">Kommentar kopieren</string>
     <string name="ig_dialog_misc_disable_double_tap_like">Doppeltippen zum Liken deaktivieren</string>
 
@@ -701,7 +701,7 @@
     <string name="ig_story_cache_clear_confirm">Alle zwischengespeicherten Storys löschen? Das lässt sich nicht rückgängig machen.</string>
     <string name="ig_story_cache_cleared">Zwischengespeicherte Storys gelöscht</string>
     <!-- v0.8 UI strings added -->
-    <string name="ig_dialog_ghost_chat_export">„Chat exportieren"-Button in Chats</string>
+    <string name="ig_dialog_ghost_chat_export">„Chat exportieren“-Button in Chats</string>
     <string name="ig_chat_export">Chat exportieren</string>
     <string name="ig_locked_coll_setting">Sperrbare Sammlungen (🔒-Button in einer Sammlung; nutzt den in Instagram festgelegten Code)</string>
     <string name="ig_locked_coll_setting_short">Sperrbare Sammlungen (🔒 in einer Sammlung)</string>

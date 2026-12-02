@@ -618,6 +618,11 @@ public class PostDownloadContextMenuHook {
                 media = SelectedMediaAdapter.findPostMenuMedia(thisObj, menuCreatorClass);
                 if (media == null && reelClickDispatcher != null && param.method.equals(reelClickDispatcher))
                     media = SelectedMediaAdapter.findReelMenuMedia(thisObj, reelClickDispatcher.getDeclaringClass());
+                // The strict "unique direct field" lookups return null as soon as the handler or the
+                // menu creator holds a second distinct reference, which broke normal posts. Fall
+                // back to the same lookup chain the other options (copy link, info...) use.
+                if (media == null) media = findMediaViaMenuCreator(thisObj);
+                if (media == null) media = findMedia(thisObj);
             } else {
                 media = findMediaViaMenuCreator(thisObj);
                 if (media == null) media = findMedia(thisObj);

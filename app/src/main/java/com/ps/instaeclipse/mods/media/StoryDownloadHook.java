@@ -1124,6 +1124,8 @@ public class StoryDownloadHook {
     private static void collectImageCandidates(Object obj, List<CandidateInfo> out,
                                                Set<Object> visited, int depth) {
         if (obj == null || depth > 7 || out.size() >= 40) return;
+        // a timed-out caller interrupts the thread: stop instead of walking on in the background
+        if (Thread.currentThread().isInterrupted()) return;
         if (!visited.add(obj)) return;
 
         String cn = obj.getClass().getName();
@@ -1160,6 +1162,7 @@ public class StoryDownloadHook {
             while (cls != null && cls != Object.class) {
                 for (Method m : com.ps.instaeclipse.utils.core.SafeReflect.methods(cls)) {
                     if (m.getParameterCount() != 0) continue;
+                    if (Thread.currentThread().isInterrupted()) return;
                     try {
                         m.setAccessible(true);
                         Class<?> ret = m.getReturnType();
