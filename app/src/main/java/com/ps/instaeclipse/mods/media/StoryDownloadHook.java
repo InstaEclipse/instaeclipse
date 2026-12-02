@@ -100,12 +100,22 @@ public class StoryDownloadHook {
         return null;
     }
 
-    private static Object highlightFromParam(XC_MethodHook.MethodHookParam param) {
-        Object holder = findReelItemHolder(param);
-        Object r = findHighlightReel(holder);
-        if (r == null) r = findHighlightReel(param.thisObject);
-        if (r == null && param.args != null) for (Object a : param.args) { r = findHighlightReel(a); if (r != null) break; }
-        return r;
+    /** The objects of a hooked call that can hold the story's state: the ReelItem holder, 'this', the args. */
+    private static Object[] ownersOf(XC_MethodHook.MethodHookParam param) {
+        Object[] args = param.args != null ? param.args : new Object[0];
+        Object[] owners = new Object[args.length + 2];
+        owners[0] = findReelItemHolder(param);
+        owners[1] = param.thisObject;
+        System.arraycopy(args, 0, owners, 2, args.length);
+        return owners;
+    }
+
+    private static Object first(Object[] owners, java.util.function.Function<Object, Object> find) {
+        for (Object owner : owners) {
+            Object found = owner == null ? null : find.apply(owner);
+            if (found != null) return found;
+        }
+        return null;
     }
 
     private static boolean isHighlight(Object reel) {
@@ -121,10 +131,6 @@ public class StoryDownloadHook {
         return false;
     }
 
-    private static List<?> highlightItems(Object reel, Object holder) {
-        return highlightItemsWith(reel, readFieldByTypeName(holder, "com.instagram.common.session.UserSession"));
-    }
-
     private static List<?> highlightItemsWith(Object reel, Object session) {
         List<?> best = null;
         for (Method m : com.ps.instaeclipse.utils.core.SafeReflect.publicMethods(reel.getClass())) {
@@ -137,10 +143,6 @@ public class StoryDownloadHook {
             } catch (Throwable ignored) {}
         }
         return best;
-    }
-
-    private static void downloadHighlight(Context ctx, Object reel, Object holder) {
-        downloadHighlightItems(ctx, highlightItems(reel, holder));
     }
 
     private static void downloadHighlightItems(Context ctx, List<?> items) {
@@ -196,6 +198,7 @@ public class StoryDownloadHook {
         installButtonInjectorHook(bridge, classLoader);
         installHighlightButtonInjectorHook(bridge, classLoader);
         installClickHandlerHook(bridge, classLoader);
+        installSheetRowHook(bridge, classLoader);
         installHighlightTrayHook(bridge, classLoader);
         resolveExpiringGetter(bridge, classLoader);
         installStoryCaptureHook(bridge, classLoader);
@@ -564,7 +567,7 @@ public class StoryDownloadHook {
                     if (FeatureFlags.isGhostStory && !java.lang.reflect.Modifier.isStatic(param.method.getModifiers()))
                         add.add(I18n.t(AndroidAppHelper.currentApplication(), R.string.ig_story_mark_seen));
                     // Highlight "Download all" (#250)
-                    if (FeatureFlags.enableStoryDownload && highlightFromParam(param) != null)
+                    if (FeatureFlags.enableStoryDownload && first(ownersOf(param), StoryDownloadHook::findHighlightReel) != null)
                         add.add(I18n.t(AndroidAppHelper.currentApplication(), R.string.ig_highlight_download_all));
                     // Story playback speed (Instagram Plus–style, our own implementation)
                     if (FeatureFlags.offerPlaybackSpeed)
@@ -599,12 +602,11 @@ public class StoryDownloadHook {
     }
 
 
-    // ── Hook 2: handle click on our "Download" option ────────────────────────
+    // ── Hook 2: handle taps on our story menu rows ───────────────────────────
     //
-    // Found via "explore_viewer" + "friendships/mute_friend_reel/%s/" strings.
-    // beforeHookedMethod: reads the CharSequence param (the tapped label); if it
-    // equals "Download", triggers the download. Context and ReelItem are resolved
-    // from fields on 'this' or same-class params.
+    // Hooks every void dispatcher that uses the "[INTERNAL] Pause Playback" string.
+    // The dispatcher receives the tapped label. Our rows: Download, Download all,
+    // Playback speed and Mark as seen. Context and ReelItem come from 'this' or the args.
 
     private static XC_MethodHook menuButtonInjector() {
         return new XC_MethodHook() {
@@ -663,6 +665,60 @@ public class StoryDownloadHook {
     }
 
 
+    private enum Row { DOWNLOAD, DOWNLOAD_ALL, SPEED, MARK_SEEN }
+
+    /** Our row behind a menu label, or null for Instagram's own rows and turned-off features. */
+    private static Row ourRow(CharSequence label) {
+        Context app = AndroidAppHelper.currentApplication();
+        if (FeatureFlags.enableStoryDownload && I18n.t(app, R.string.ig_dl_title).contentEquals(label)) return Row.DOWNLOAD;
+        if (FeatureFlags.enableStoryDownload && I18n.t(app, R.string.ig_highlight_download_all).contentEquals(label)) return Row.DOWNLOAD_ALL;
+        if (FeatureFlags.offerPlaybackSpeed && I18n.t(app, R.string.ig_playback_speed_title).contentEquals(label)) return Row.SPEED;
+        if (FeatureFlags.isGhostStory && I18n.t(app, R.string.ig_story_mark_seen).contentEquals(label)) return Row.MARK_SEEN;
+        return null;
+    }
+
+    /**
+     * Runs one of our story menu rows. Both menu paths (Hook 2 and Hook 3) end here.
+     * @param item   the story's ReelItem, or an object that holds it
+     * @param owners objects that can hold the highlight reel and the UserSession
+     * @param resume resumes the paused story when our dialog closes, or null
+     */
+    private static void runRow(Row row, Context ctx, Object item, Object[] owners, Runnable resume) {
+        switch (row) {
+            case DOWNLOAD -> downloadStoryItem(ctx, item);
+            case DOWNLOAD_ALL -> {
+                Object reel = first(owners, StoryDownloadHook::findHighlightReel);
+                Object session = first(owners, o -> readFieldByTypeName(o, "com.instagram.common.session.UserSession"));
+                if (reel != null) downloadHighlightItems(ctx, highlightItemsWith(reel, session));
+            }
+            case SPEED -> PlaybackSpeedHook.showChooser(ctx, resume);
+            case MARK_SEEN -> {
+                int n = com.ps.instaeclipse.mods.ghost.GhostStorySeenHook.markSeen(extractMediaIdFromReelItemHolder(item));
+                com.ps.instaeclipse.utils.toast.IeToast.makeText(ctx, I18n.t(ctx, n > 0
+                        ? R.string.ig_story_marked_seen : R.string.ig_story_mark_seen_none), Toast.LENGTH_SHORT).show();
+            }
+        }
+    }
+
+    /**
+     * Instagram pauses the story when its menu opens. It resumes only for rows it handles itself.
+     * We consume our rows, so this replays the dispatcher with "[INTERNAL] Resume Playback".
+     */
+    private static Runnable resumeAfter(XC_MethodHook.MethodHookParam param) {
+        final java.lang.reflect.Member method = param.method;
+        final Object self = param.thisObject;
+        final Object[] args = param.args.clone();
+        return () -> {
+            try {
+                for (int i = 0; i < args.length; i++)
+                    if (args[i] instanceof CharSequence) { args[i] = "[INTERNAL] Resume Playback"; break; }
+                com.ps.instaeclipse.xposedcompat.XposedBridge.invokeOriginalMethod(method, self, args);
+            } catch (Throwable t) {
+                ModuleLog.line("(IE|Story) resume after speed: " + t);
+            }
+        };
+    }
+
     private void installClickHandlerHook(DexKitBridge bridge, ClassLoader classLoader) {
         // Anchor ONLY on the common "[INTERNAL] Pause Playback" string and hook EVERY void
         // dispatcher behind it. The old matcher also required "explore_viewer" +
@@ -689,91 +745,28 @@ public class StoryDownloadHook {
         XC_MethodHook clickHook = new XC_MethodHook() {
             @Override
             protected void beforeHookedMethod(MethodHookParam param) { com.ps.instaeclipse.utils.core.JitGuard.tick(param.method);
-                if (!FeatureFlags.enableStoryDownload && !FeatureFlags.isGhostStory && !FeatureFlags.offerPlaybackSpeed) return;
-
-                // 1. Find which button was tapped
                 CharSequence tapped = null;
                 for (Object arg : param.args) {
                     if (arg instanceof CharSequence cs) { tapped = cs; break; }
                 }
-                if (tapped == null) return;
-
-                String allLabel = I18n.t(AndroidAppHelper.currentApplication(), R.string.ig_highlight_download_all);
-                if (FeatureFlags.enableStoryDownload && allLabel.contentEquals(tapped)) {
-                    param.setResult(null);
-                    Object holder = findReelItemHolder(param);
-                    Object reel = highlightFromParam(param);
-                    Context ctx = findContextAcrossParam(param, holder != null ? holder : param.thisObject);
-                    if (ctx == null) ctx = com.ps.instaeclipse.mods.ui.UIHookManager.getCurrentActivity();
-                    if (ctx != null && reel != null) downloadHighlight(ctx, reel, holder);
-                    return;
-                }
-                String speedLabel = I18n.t(AndroidAppHelper.currentApplication(), R.string.ig_playback_speed_title);
-                if (FeatureFlags.offerPlaybackSpeed && speedLabel.contentEquals(tapped)) {
-                    param.setResult(null);
-                    Object holder = findReelItemHolder(param);
-                    Context ctx = findContextAcrossParam(param, holder != null ? holder : param.thisObject);
-                    if (ctx == null) ctx = com.ps.instaeclipse.mods.ui.UIHookManager.getCurrentActivity();
-                    // IG paused the story when its menu opened and resumes it only for options it
-                    // handles itself; we swallowed this tap, so replay the dispatcher with IG's own
-                    // "[INTERNAL] Resume Playback" once our chooser closes.
-                    final java.lang.reflect.Member method = param.method;
-                    final Object self = param.thisObject;
-                    final Object[] args = param.args.clone();
-                    Runnable resume = () -> {
-                        try {
-                            for (int i = 0; i < args.length; i++)
-                                if (args[i] instanceof CharSequence) { args[i] = "[INTERNAL] Resume Playback"; break; }
-                            com.ps.instaeclipse.xposedcompat.XposedBridge.invokeOriginalMethod(method, self, args);
-                        } catch (Throwable t) {
-                            ModuleLog.line("(IE|Story) resume after speed: " + t);
-                        }
-                    };
-                    if (ctx != null) PlaybackSpeedHook.showChooser(ctx, resume);
-                    return;
-                }
-
-                // Selective "Mark as seen" (#226)
-                String seenLabel = I18n.t(AndroidAppHelper.currentApplication(), R.string.ig_story_mark_seen);
-                if (FeatureFlags.isGhostStory && seenLabel.contentEquals(tapped)) {
-                    param.setResult(null);
-                    Object holder = findReelItemHolder(param);
-                    Object effective = holder != null ? holder : param.thisObject;
-                    Context ctx = findContextAcrossParam(param, effective);
-                    String id = extractMediaIdFromReelItemHolder(effective);
-                    int n = com.ps.instaeclipse.mods.ghost.GhostStorySeenHook.markSeen(id);
-                    if (ctx != null) com.ps.instaeclipse.utils.toast.IeToast.makeText(ctx, I18n.t(ctx, n > 0
-                            ? R.string.ig_story_marked_seen : R.string.ig_story_mark_seen_none), Toast.LENGTH_SHORT).show();
-                    return;
-                }
-
-                if (!FeatureFlags.enableStoryDownload) return;
-                String dlLabel = I18n.t(AndroidAppHelper.currentApplication(), R.string.ig_dl_title);
-                if (!dlLabel.contentEquals(tapped)) return;
-
-                // 2. Consume the event — Instagram won't process an option it didn't add
+                Row row = tapped == null ? null : ourRow(tapped);
+                if (row == null) return;
+                // Instagram ignores labels it did not add, so we consume the tap.
                 param.setResult(null);
+                boolean[] sheet = sheetTap.get();
+                if (sheet != null) sheet[0] = true;
 
-                // 3. Locate the ReelItem holder — 'this' or any same-class param (self-story
-                //    passes the outer class as an argument).
+                // The ReelItem holder is 'this' or an arg (your own story passes the outer class).
                 Object holder = findReelItemHolder(param);
-                Object effectiveHolder = holder != null ? holder : param.thisObject;
-
-                // 4. Context — the self-story dispatcher passes the ReelItem and the Context on
-                //    SEPARATE args, so search 'this' AND every argument, not just the holder.
-                Context ctx = findContextAcrossParam(param, effectiveHolder);
+                Object effective = holder != null ? holder : param.thisObject;
+                Context ctx = findContextAcrossParam(param, effective);
+                if (ctx == null) ctx = com.ps.instaeclipse.mods.ui.UIHookManager.getCurrentActivity();
                 if (ctx == null) {
                     ModuleLog.line("(IE|Story) ❌ Context not found");
                     return;
                 }
-
-                try {
-                    Object selected = SelectedMediaAdapter.findStoryMedia((Method) param.method,
-                            param.thisObject, param.args);
-                    SelectedMediaDownloads.Captured captured = SelectedMediaDownloads.capture(ctx, selected, "story");
-                    SelectedMediaDownloads.showPost(ctx, captured);
-                } catch (Throwable unavailable) { SelectedMediaDownloads.unavailable(ctx, unavailable); }
-
+                Object item = SelectedMediaAdapter.findStoryItem((Method) param.method, param.thisObject, param.args);
+                runRow(row, ctx, item != null ? item : effective, ownersOf(param), resumeAfter(param));
             }
         };
 
@@ -792,6 +785,90 @@ public class StoryDownloadHook {
         }
         ModuleLog.line("(IE|Story) click handler hooked " + hooked + " dispatcher(s)");
         FeatureStatusTracker.setHooked("StoryDownload");
+    }
+
+    // ── Hook 3: our rows in the story "More" bottom sheet ──
+    //
+    // Live stories and the Stories archive show the same bottom sheet. It takes its labels from
+    // the Hook 1 builders, but gives each row its own click listener. In the archive, that
+    // listener never reaches the Hook 2 dispatchers. So we wrap the listener of each of our rows.
+    // Instagram adds the rows inside the sheet builder call, so a ThreadLocal holds the
+    // builder's args for that call only.
+
+    private static final ThreadLocal<Object[]> sheetArgs = new ThreadLocal<>();
+    /** Set while Instagram's own row listener runs. Hook 2 marks it when a dispatcher takes the tap. */
+    private static final ThreadLocal<boolean[]> sheetTap = new ThreadLocal<>();
+
+    private void installSheetRowHook(DexKitBridge bridge, ClassLoader cl) {
+        List<Method> sheetBuilders = DexKitCache.isCacheValid() ? DexKitCache.loadMethods("StorySheetBuilders", cl) : null;
+        List<Method> rowAdders = DexKitCache.isCacheValid() ? DexKitCache.loadMethods("StorySheetRowAdders", cl) : null;
+        if (sheetBuilders == null || sheetBuilders.isEmpty() || rowAdders == null || rowAdders.isEmpty()) {
+            Set<Method> builders = new java.util.LinkedHashSet<>(), adders = new java.util.LinkedHashSet<>();
+            try {
+                Set<String> owners = new java.util.LinkedHashSet<>();
+                for (MethodData md : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
+                        .usingStrings("[INTERNAL] Pause Playback")))) owners.add(md.getDeclaredClassName());
+                for (String owner : owners)
+                    for (MethodData labels : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
+                            .declaredClass(owner).returnType("java.lang.CharSequence[]"))))
+                        for (MethodData sheet : DexKitQueryCache.callers(bridge, labels)) {
+                            if (!sheet.getParamTypeNames().contains("com.instagram.model.reels.ReelItem")) continue;
+                            builders.add(sheet.getMethodInstance(cl));
+                            for (MethodData inv : sheet.getInvokes())
+                                if ("void".equals(inv.getReturnTypeName()) && inv.getParamTypeNames().equals(
+                                        List.of("java.lang.String", "android.view.View$OnClickListener")))
+                                    adders.add(inv.getMethodInstance(cl));
+                        }
+            } catch (Throwable t) {
+                ModuleLog.line("(IE|Story) ❌ sheet row DexKit: " + t);
+            }
+            sheetBuilders = new ArrayList<>(builders);
+            rowAdders = new ArrayList<>(adders);
+            if (!sheetBuilders.isEmpty() && !rowAdders.isEmpty()) {
+                DexKitCache.saveMethods("StorySheetBuilders", sheetBuilders);
+                DexKitCache.saveMethods("StorySheetRowAdders", rowAdders);
+            }
+        }
+
+        XC_MethodHook keepItem = new XC_MethodHook() {
+            @Override protected void beforeHookedMethod(MethodHookParam p) { com.ps.instaeclipse.utils.core.JitGuard.tick(p.method);
+                sheetArgs.set(p.args.clone());
+            }
+            @Override protected void afterHookedMethod(MethodHookParam p) { sheetArgs.remove(); }
+        };
+        XC_MethodHook swapListener = new XC_MethodHook() {
+            @Override protected void beforeHookedMethod(MethodHookParam p) { com.ps.instaeclipse.utils.core.JitGuard.tick(p.method);
+                Object[] owners = sheetArgs.get();
+                Row row = owners != null && p.args[0] instanceof String label ? ourRow(label) : null;
+                if (row == null) return;
+                Object item = first(owners, a -> a.getClass().getName().equals("com.instagram.model.reels.ReelItem") ? a : null);
+                View.OnClickListener original = (View.OnClickListener) p.args[1];
+                p.args[1] = (View.OnClickListener) v -> {
+                    // Instagram's listener runs first. On live stories it reaches a Hook 2
+                    // dispatcher, which runs the row and resumes playback after our dialog.
+                    boolean[] dispatched = {false};
+                    sheetTap.set(dispatched);
+                    try { if (original != null) original.onClick(v); }
+                    finally { sheetTap.remove(); }
+                    if (dispatched[0]) return;
+                    // Live stories call the listener with a null View.
+                    Context ctx = v != null ? v.getContext() : com.ps.instaeclipse.mods.ui.UIHookManager.getCurrentActivity();
+                    if (ctx == null) return;
+                    ModuleLog.line("(IE|Story) sheet row " + row + " ran without a dispatcher");
+                    runRow(row, ctx, item, owners, null);
+                };
+            }
+        };
+        int sheets = 0, rows = 0;
+        for (Method m : sheetBuilders) try { XposedBridge.hookMethod(m, keepItem); sheets++; } catch (Throwable ignored) {}
+        for (Method m : rowAdders) try { XposedBridge.hookMethod(m, swapListener); rows++; } catch (Throwable ignored) {}
+        ModuleLog.line("(IE|Story) sheet row hook: " + sheets + " sheet(s), " + rows + " row adder(s)");
+    }
+
+    private static void downloadStoryItem(Context ctx, Object item) {
+        try {
+            SelectedMediaDownloads.showPost(ctx, SelectedMediaDownloads.captureStory(ctx, item));
+        } catch (Throwable unavailable) { SelectedMediaDownloads.unavailable(ctx, unavailable); }
     }
 
     /** Context lookup for the click dispatcher: try the ReelItem holder, then 'this', then each

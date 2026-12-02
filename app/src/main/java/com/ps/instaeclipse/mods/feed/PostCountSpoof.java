@@ -1,5 +1,6 @@
 package com.ps.instaeclipse.mods.feed;
 
+import com.ps.instaeclipse.mods.media.SelectedMediaAdapter;
 import android.content.Context;
 import android.text.InputType;
 import android.widget.EditText;
@@ -49,14 +50,13 @@ public final class PostCountSpoof {
     };
     private static final ConcurrentHashMap<String, int[]> COUNTS = new ConcurrentHashMap<>();
     private static volatile boolean loaded;
-    private static Method getId;
 
     private PostCountSpoof() {}
 
     public static void install(DexKitBridge bridge, ClassLoader cl) {
         StringBuilder log = new StringBuilder();
         int hooked = 0;
-        try { getId = cl.loadClass(MEDIA).getMethod("getId"); } catch (Throwable t) { log.append(" no getId"); }
+        try { mediaClass = cl.loadClass(MEDIA); } catch (Throwable t) { log.append(" no Media"); }
         for (int i = 0; i < KEYS.length; i++) {
             final int which = i;
             List<Method> found = new ArrayList<>();
@@ -149,7 +149,6 @@ public final class PostCountSpoof {
     /** The post a static count helper is reading: a Media among its arguments or their fields. */
     private static Object mediaIn(Object[] args) {
         Class<?> mc = mediaClass;
-        if (mc == null && getId != null) mediaClass = mc = getId.getDeclaringClass();
         if (mc == null || args == null) return null;
         for (Object a : args) {
             if (a == null) continue;
@@ -169,14 +168,9 @@ public final class PostCountSpoof {
 
     private static int[] countsFor(Object media) {
         ensureLoaded();
-        if (getId == null || COUNTS.isEmpty()) return null;
-        if (media == null) return null;
-        try {
-            Object id = getId.invoke(media);
-            return id == null ? null : COUNTS.get(key(id.toString()));
-        } catch (Throwable t) {
-            return null;
-        }
+        if (COUNTS.isEmpty()) return null;
+        String id = SelectedMediaAdapter.idOf(media);
+        return id == null ? null : COUNTS.get(key(id));
     }
 
     /** "pk_ownerid" and "pk" refer to the same post. */
@@ -361,7 +355,9 @@ public final class PostCountSpoof {
 
     private static void remember(Object media, int which, int real) {
         try {
-            String k = key(String.valueOf(getId.invoke(media)));
+            String id = SelectedMediaAdapter.idOf(media);
+            if (id == null) return;
+            String k = key(id);
             long[] v = REAL.computeIfAbsent(k, x -> new long[]{-1, -1, -1, -1, 0});
             v[which] = real;
             v[4] = System.currentTimeMillis();
@@ -401,7 +397,6 @@ public final class PostCountSpoof {
     /** The post a feed row shows: a Media held by the row's views (their tags or fields). */
     private static Object mediaForView(android.view.View v) {
         Class<?> mc = mediaClass;
-        if (mc == null && getId != null) mediaClass = mc = getId.getDeclaringClass();
         if (mc == null) return null;
         for (android.view.View x = v; x != null; x = x.getParent() instanceof android.view.View p ? p : null) {
             Object m = mediaInObject(x.getTag(), mc, 2);
@@ -507,8 +502,9 @@ public final class PostCountSpoof {
     // ----- editor (post ⋮ menu) -----
 
     public static void edit(Context ctx, Object media) {
-        String id;
-        try { id = key(String.valueOf(getId.invoke(media))); } catch (Throwable t) { return; }
+        String raw = SelectedMediaAdapter.idOf(media);
+        if (raw == null) return;
+        String id = key(raw);
         ensureLoaded();
         int[] cur = COUNTS.get(id);
         IeDialog dlg = new IeDialog(ctx).title(I18n.t(ctx, R.string.ig_post_counts_title))

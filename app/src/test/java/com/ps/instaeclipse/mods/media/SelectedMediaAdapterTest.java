@@ -219,4 +219,55 @@ public class SelectedMediaAdapterTest {
     private static Holder tree(int depth) {
         return depth == 0 ? new Holder(null, null) : new Holder(tree(depth - 1), tree(depth - 1));
     }
+
+    static final class MenuModel {
+        Media media;
+        MenuModel(Media media) { this.media = media; }
+    }
+    static final class NestedHandler { MenuModel model, second; Object untyped; }
+
+    @Test public void handlerWithoutCreatorUsesTheTypedOwnerOfItsMedia() {
+        Media selected = new Media();
+        NestedHandler handler = new NestedHandler();
+        handler.model = new MenuModel(selected);
+        handler.untyped = new MenuModel(new Media());
+        assertSame(selected, SelectedMediaAdapter.ownedMenuMedia(handler, MenuCreator.class, Media.class));
+        handler.second = new MenuModel(selected);
+        assertSame(selected, SelectedMediaAdapter.ownedMenuMedia(handler, MenuCreator.class, Media.class));
+        handler.second = new MenuModel(new Media());
+        assertNull(SelectedMediaAdapter.ownedMenuMedia(handler, MenuCreator.class, Media.class));
+    }
+
+    interface FeedItem { }
+    static final class FeedItemImpl implements FeedItem {
+        Media media;
+        FeedItemImpl(Media media) { this.media = media; }
+    }
+    static final class EmptyCreator { int position; }
+    static final class FeedHandler { EmptyCreator creator = new EmptyCreator(); FeedItem item; Object untyped; }
+
+    @Test public void creatorWithoutMediaUsesTheInterfaceTypedOwner() {
+        Media selected = new Media();
+        FeedHandler handler = new FeedHandler();
+        handler.item = new FeedItemImpl(selected);
+        handler.untyped = new FeedItemImpl(new Media());
+        assertSame(selected, SelectedMediaAdapter.ownedMenuMedia(handler, EmptyCreator.class, Media.class));
+        handler.item = null;
+        assertNull(SelectedMediaAdapter.ownedMenuMedia(handler, EmptyCreator.class, Media.class));
+    }
+
+    static final class IdFixture {
+        String id, sibling;
+        IdFixture(String id, String sibling) { this.id = id; this.sibling = sibling; }
+        public String sibling() { return sibling; }
+        public String id() { return id; }
+    }
+
+    @Test public void mediaIdPicksTheGetterWithTheIdFormat() throws Exception {
+        java.util.List<Method> getters = java.util.List.of(IdFixture.class.getMethod("sibling"), IdFixture.class.getMethod("id"));
+        assertEquals("4042452975158104151_294499934",
+                SelectedMediaAdapter.mediaId(new IdFixture("4042452975158104151_294499934", "XDTMediaDict"), getters));
+        assertEquals("1_2", SelectedMediaAdapter.mediaId(new IdFixture("1_2", "3_4x"), getters));
+        assertNull(SelectedMediaAdapter.mediaId(new IdFixture("4042452975158104151", null), getters));
+    }
 }

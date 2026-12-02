@@ -573,11 +573,7 @@ public class ReelDownloadHook {
         String username = FeedVideoDownloadHook.extractUsernameFromMediaObject(media);
         if (username == null) username = "reel";
 
-        String mediaId = "0";
-        try {
-            Object id = media.getClass().getMethod("getId").invoke(media);
-            if (id instanceof String s && !s.isEmpty()) mediaId = s;
-        } catch (Throwable ignored) {}
+        String mediaId = java.util.Objects.requireNonNullElse(SelectedMediaAdapter.idOf(media), "0");
 
         String videoUrl = FeedVideoDownloadHook.bestVideoUrlFromMedia(media);
 

@@ -9,7 +9,9 @@ import android.content.Context;
 import org.luckypray.dexkit.DexKitBridge;
 import org.luckypray.dexkit.query.FindMethod;
 import org.luckypray.dexkit.query.matchers.MethodMatcher;
+import org.luckypray.dexkit.result.FieldUsingType;
 import org.luckypray.dexkit.result.MethodData;
+import org.luckypray.dexkit.result.UsingFieldData;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -17,6 +19,7 @@ import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -27,13 +30,14 @@ import com.ps.instaeclipse.utils.log.ModuleLog;
 import com.ps.instaeclipse.utils.core.DexKitQueryCache;
 
 /** Resolved against the loaded APK, rebuilt every process start, with no persisted symbol cache. */
-final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access {
+public final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access {
     private static final String MEDIA = "com.instagram.feed.media.Media";
     private static volatile SelectedMediaAdapter installed;
     private final Map<String, List<Method>> bindings = new HashMap<>();
     private final Class<?> mediaClass;
     private Class<?> reelItemClass;
     private Method reelItemMedia;
+    private final List<Method> idGetters = new ArrayList<>();
 
     private SelectedMediaAdapter(Class<?> mediaClass) { this.mediaClass = mediaClass; }
 
@@ -51,6 +55,7 @@ final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access {
             }
             adapter.resolve(bridge, loader, "com.instagram.model.mediasize.ImmutablePandoImageInfo", "candidates");
             adapter.named(loader, MEDIA, "id", "getId");
+            if (!adapter.bindings.containsKey("id")) adapter.resolveIdGetters(bridge, loader);
             adapter.resolveStoryItem(bridge, loader);
             adapter.named(loader, "com.instagram.common.typedurl.ImageUrl", "url", "getUrl");
             adapter.named(loader, "com.instagram.common.typedurl.ImageUrl", "width", "getWidth");
@@ -65,7 +70,8 @@ final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access {
             ModuleLog.line("(IE|MediaAdapter) resolved properties=" + adapter.bindings.size()
                     + " manifest=" + adapter.bindings.containsKey("video_dash_manifest")
                     + " direct=" + adapter.bindings.containsKey("video_versions")
-                    + " story=" + (adapter.reelItemMedia != null));
+                    + " story=" + (adapter.reelItemMedia != null)
+                    + " id=" + (adapter.bindings.containsKey("id") ? "getId" : adapter.idGetters.size() + " candidate(s)"));
         } catch (Throwable ignored) {
             installed = null;
             ModuleLog.line("(IE|MediaAdapter) installation unavailable");
@@ -74,6 +80,13 @@ final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access {
 
     static SelectedMediaSnapshot capture(Object media) throws Exception {
         return capture(null, media, "post");
+    }
+
+    static SelectedMediaSnapshot captureStory(Context context, Object item) throws Exception {
+        SelectedMediaAdapter adapter = installed;
+        if (adapter == null || adapter.reelItemMedia == null || !adapter.reelItemClass.isInstance(item))
+            throw new IllegalStateException("Selected story is unresolved");
+        return capture(context, adapter.reelItemMedia.invoke(item), "story");
     }
 
     static SelectedMediaSnapshot capture(Context context, Object media, String type) throws Exception {
@@ -139,8 +152,41 @@ final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access {
     static Object ownedMenuMedia(Object handler, Class<?> creatorType, Class<?> mediaType) {
         // The tapped feed menu owns its selected Media. Its unrelated fragment and
         // listener fields can reach other posts and must not affect this selection.
+        if (handler != null && (!declaresField(handler.getClass(), creatorType) || !declaresField(creatorType, mediaType)))
+            return ownedNestedMedia(handler, mediaType);
         Object creator = uniqueDirectTypedField(handler, creatorType);
         return creator == null ? null : uniqueDirectTypedField(creator, mediaType);
+    }
+
+    /**
+     * IG 457 menus keep the Media out of the creator: the reel handler has no creator, and the
+     * feed creator has no Media field. An owner field of a specific Instagram type holds it
+     * instead (reel: A01 : X.075A -> A0g, feed: A0K : X.0Vkg -> A00). All owners must agree.
+     */
+    static Object ownedNestedMedia(Object handler, Class<?> mediaType) {
+        Object selected = null;
+        try {
+            for (Class<?> c = handler.getClass(); c != null && c != Object.class; c = c.getSuperclass()) {
+                for (Field field : com.ps.instaeclipse.utils.core.SafeReflect.fields(c)) {
+                    Class<?> type = field.getType();
+                    if (Modifier.isStatic(field.getModifiers()) || type == mediaType || type == Object.class
+                            || type.isPrimitive() || type.getName().startsWith("java.")) continue;
+                    field.setAccessible(true);
+                    Object media = uniqueDirectTypedField(field.get(handler), mediaType);
+                    if (media == null) continue;
+                    if (selected != null && selected != media) return null;
+                    selected = media;
+                }
+            }
+        } catch (Throwable ignored) { return null; }
+        return selected;
+    }
+
+    private static boolean declaresField(Class<?> owner, Class<?> type) {
+        for (Class<?> c = owner; c != null && c != Object.class; c = c.getSuperclass())
+            for (Field field : com.ps.instaeclipse.utils.core.SafeReflect.fields(c))
+                if (!Modifier.isStatic(field.getModifiers()) && field.getType() == type) return true;
+        return false;
     }
 
     static Object findReelMenuMedia(Object handler, Class<?> ownerType) {
@@ -172,12 +218,31 @@ final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access {
         return selected;
     }
 
-    static Object findStoryMedia(Method dispatcher, Object receiver, Object[] args) throws Exception {
+    /**
+     * The id of a Media ("<media pk>_<owner pk>"), or null for other objects.
+     * Use it instead of Media.getId(), which IG 457 removed.
+     */
+    public static String idOf(Object media) {
+        if (media == null || !MEDIA.equals(media.getClass().getName())) return null;
         SelectedMediaAdapter adapter = installed;
-        if (adapter == null || adapter.reelItemMedia == null) return null;
-        Object item = ownedStoryItem(dispatcher, receiver, args, adapter.reelItemClass);
+        if (adapter != null) {
+            try {
+                if (adapter.read(media, "id").value instanceof String id && !id.isEmpty()) return id;
+            } catch (Exception ignored) { }
+        }
+        // Builds where the adapter did not install still have Media.getId().
+        try {
+            return media.getClass().getMethod("getId").invoke(media) instanceof String id && !id.isEmpty() ? id : null;
+        } catch (ReflectiveOperationException | RuntimeException ignored) {
+            return null;
+        }
+    }
+
+    static Object findStoryItem(Method dispatcher, Object receiver, Object[] args) {
+        SelectedMediaAdapter adapter = installed;
+        if (adapter == null) return null;
         // Stop at ReelItem; nested wrappers and its secondary Media field are not selection.
-        return item == null ? null : adapter.reelItemMedia.invoke(item);
+        return ownedStoryItem(dispatcher, receiver, args, adapter.reelItemClass);
     }
 
     static Object ownedStoryItem(Method dispatcher, Object receiver, Object[] args, Class<?> itemType) {
@@ -218,6 +283,40 @@ final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access {
         } catch (Throwable ignored) { return null; }
         return targets.size() == 1 ? targets.iterator().next() : null;
     }
+    /**
+     * IG 457 has no Media.getId(). Its id getter returns a String field that the "XDTMediaDict"
+     * constructor sets, and nothing else. One sibling getter has the same shape, so
+     * {@link #mediaId} picks the value by the id format.
+     */
+    private void resolveIdGetters(DexKitBridge bridge, ClassLoader loader) {
+        try {
+            Set<String> constructorFields = new HashSet<>();
+            for (MethodData constructor : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
+                    .declaredClass(MEDIA).name("<init>").usingStrings("XDTMediaDict"))))
+                for (UsingFieldData use : constructor.getUsingFields())
+                    if (use.getUsingType() == FieldUsingType.Write) constructorFields.add(use.getField().getDescriptor());
+            for (MethodData getter : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
+                    .declaredClass(MEDIA).paramCount(0).returnType("java.lang.String")))) {
+                if (!getter.getInvokes().isEmpty()) continue;
+                List<UsingFieldData> uses = getter.getUsingFields();
+                if (uses.size() == 1 && constructorFields.contains(uses.get(0).getField().getDescriptor()))
+                    idGetters.add(getter.getMethodInstance(loader));
+            }
+        } catch (Throwable ignored) {
+            idGetters.clear();
+        }
+    }
+
+    /** Instagram media ids look like "<media pk>_<owner pk>". */
+    static String mediaId(Object media, List<Method> getters) {
+        for (Method getter : getters) {
+            try {
+                if (getter.invoke(media) instanceof String id && id.matches("\\d+_\\d+")) return id;
+            } catch (ReflectiveOperationException | IllegalArgumentException ignored) { }
+        }
+        return null;
+    }
+
     private void resolveStoryItem(DexKitBridge bridge, ClassLoader loader) {
         try {
             String type = "com.instagram.model.reels.ReelItem";
@@ -361,6 +460,8 @@ final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access {
 
     @Override public SelectedMediaSnapshot.Value read(Object receiver, String property) throws Exception {
         if (receiver == null) return SelectedMediaSnapshot.Value.missing();
+        if ("id".equals(property) && !idGetters.isEmpty() && mediaClass.isInstance(receiver))
+            return SelectedMediaSnapshot.Value.of(mediaId(receiver, idGetters));
         List<Method> candidates = bindings.get(property);
         if (candidates == null) return SelectedMediaSnapshot.Value.missing();
         Method selected = null;

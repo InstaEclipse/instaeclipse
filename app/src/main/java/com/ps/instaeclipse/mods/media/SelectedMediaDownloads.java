@@ -105,11 +105,18 @@ final class SelectedMediaDownloads {
     }
 
     static Captured capture(Context ctx, Object media, String type) throws Exception {
-        boolean offerAudioDownload = FeatureFlags.offerAudioDownload;
-        return new Captured(SelectedMediaAdapter.capture(ctx, media, type), type,
+        return captured(SelectedMediaAdapter.capture(ctx, media, type), type);
+    }
+
+    static Captured captureStory(Context ctx, Object item) throws Exception {
+        return captured(SelectedMediaAdapter.captureStory(ctx, item), "story");
+    }
+
+    private static Captured captured(SelectedMediaSnapshot snapshot, String type) {
+        return new Captured(snapshot, type,
                 new DownloadRequest.Options(FeatureFlags.downloaderQualityMaxShortSide,
                         FeatureFlags.downloaderCompatibility, FeatureFlags.downloaderAllowFallback),
-                FeatureFlags.downloaderUseOriginal, offerAudioDownload);
+                FeatureFlags.downloaderUseOriginal, FeatureFlags.offerAudioDownload);
     }
 
     static void captureAndShowPost(Context ctx, Object media, String type) {
@@ -402,7 +409,7 @@ final class SelectedMediaDownloads {
 
     static void unavailable(Context ctx, Throwable error) {
         ModuleLog.line("(IE|MediaAdapter) capture unavailable"
-                + (error == null ? "" : " (" + error.getClass().getSimpleName() + ")"));
+                + (error == null ? "" : " (" + error.getClass().getSimpleName() + ": " + error.getMessage() + ")"));
         toast(ctx, I18n.t(ctx, R.string.ie_download_unavailable));
     }
 
