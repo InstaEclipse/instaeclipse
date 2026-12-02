@@ -133,7 +133,7 @@ All chat tools live in one InstaEclipse button in the chat header, next to the b
 
 | Feature | What it does |
 |---|---|
-| Download posts, reels and stories | Single photos, full carousels, reels, and stories (your own included, with music), always at the best quality available. A carousel offers the slide on screen, all slides, or a pick. If the post menu can't reach the post directly, downloads fall back to the post it came from instead of failing with "Media not found" |
+| Download posts, reels and stories | Single photos, full carousels, reels, and stories (your own included, with music, and from the Stories archive), always at the best quality available. A carousel offers the slide on screen, all slides, or a pick. If the post menu can't reach the post directly, downloads fall back to the post it came from instead of failing with "Media not found" |
 | Download a whole profile | Download all of a profile's posts, or just the newest 12, 30, 50, 100 or any number, from its ⋮ menu |
 | Save cover image | For a video or reel, the menu offers Save cover image (Instagram's cover image, the thumbnail, as a photo), Download video and Save video frame. The cover image is not a frame of the video: use Save video frame to pick one |
 | Save video frame | Step through a video one frame at a time and save the frame as a full-resolution PNG, in true colors |
@@ -401,6 +401,8 @@ Pull requests, bug reports, ideas and translations are all welcome.
 - Found a bug? [Open a bug report](https://github.com/InstaEclipse/instaeclipse/issues/new/choose)
 - Have an idea? [Request a feature](https://github.com/InstaEclipse/instaeclipse/issues/new/choose)
 - Want to build something? Fork the repo and open a pull request
+
+Thanks to [@izadiegizabal](https://github.com/izadiegizabal) for [PR #1](https://github.com/InstaEclipse/instaeclipse/pull/1): the Stories archive download fix and the media id lookup for newer Instagram builds.
 
 ---
 

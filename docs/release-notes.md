@@ -2,7 +2,15 @@
 
 ## Unreleased
 
-_(Nothing yet.)_
+### Downloads and stories
+
+- Fixed **Download** doing nothing in the Stories archive. The story "More" sheet gives every row its own click listener, so the tap never reached InstaEclipse. Our rows (Download, Download all, Playback speed, Mark as seen) now share one handler, and the sheet gives the Download row its own listener.
+- Fixed downloads failing on Instagram 457, where `Media.getId()` is gone. InstaEclipse now finds the media id through the `XDTMediaDict` constructor, and falls back to `Media.getId()` on builds that still have it (such as 456).
+- Post and reel downloads also work when the menu creator no longer exposes the media: the media is then read from a typed owner field of the click handler.
+- Reel, Instant and DM download filenames, edited post counts and comment search use the same media id lookup, so they no longer fall back to `0` or a timestamp on 457.
+- The capture log now also shows the error message, so a failed check is visible.
+- Tested on Instagram 456.0.0.24.78.
+- Thanks to [@izadiegizabal](https://github.com/izadiegizabal) for the fix ([PR #1](https://github.com/InstaEclipse/instaeclipse/pull/1)).
 
 ## 1.1
 
