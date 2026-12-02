@@ -185,15 +185,6 @@
                         android:src="@drawable/ic_chevron_right"
                         app:tint="?attr/colorOnSurfaceVariant" />
                 </LinearLayout>
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/lspatch_guide_button"
-                    style="@style/Widget.Material3.Button.TextButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="70dp"
-                    android:layout_marginBottom="4dp"
-                    android:text="@string/help_lspatch_guide" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -247,29 +238,13 @@
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/github_button"
                         style="@style/Widget.Material3.Button.TonalButton.Icon"
-                        android:layout_width="0dp"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginEnd="6dp"
-                        android:layout_weight="1"
                         android:contentDescription="@string/go_to_github"
                         android:ellipsize="end"
                         android:maxLines="1"
                         android:text="@string/help_github_issues"
                         app:icon="@drawable/ic_github_logo"
-                        app:iconSize="18dp" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/telegram_button"
-                        style="@style/Widget.Material3.Button.TonalButton.Icon"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="6dp"
-                        android:layout_weight="1"
-                        android:contentDescription="@string/go_to_telegram"
-                        android:ellipsize="end"
-                        android:maxLines="1"
-                        android:text="@string/telegram"
-                        app:icon="@drawable/ic_telegram_logo"
                         app:iconSize="18dp" />
                 </LinearLayout>
             </LinearLayout>

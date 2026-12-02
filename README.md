@@ -321,7 +321,7 @@ All chat tools live in one InstaEclipse button in the chat header, next to the b
 
 | | |
 |---|---|
-| **Module** | `com.ps.instaeclipse` **1.1** |
+| **Module** | `com.ps.instaeclipse` **1.2** |
 | **Tested on** | Instagram `456.0.0.24.78` (456.x) |
 | **Get this version** | [Instagram 456.0.0.24.78 on APKMirror](https://www.apkmirror.com/apk/instagram/instagram-instagram/instagram-456-0-0-24-78-release/) |
 | **Survives updates** | DexKit resolves targets at runtime; a major Instagram update can still break features until patched |

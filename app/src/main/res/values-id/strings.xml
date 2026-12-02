@@ -1,7 +1,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- app wide -->
     <string name="app_name">InstaEclipse</string>
-    <string name="version" translatable="false">v1.1</string>
+    <string name="version" translatable="false">v1.2</string>
     <string name="home">Beranda</string>
     <string name="features">Fitur</string>
     <string name="help">Bantuan</string>
@@ -27,8 +27,6 @@
     <string name="download_apk">Unduh APK</string>
     <string name="how_to_use">Cara Penggunaan</string>
     <string name="usage_instructions">Tahan ikon pencarian</string>
-    <string name="contributors">Kontributor</string>
-    <string name="special_thanks">Terima Kasih Khusus</string>
 
     <!-- Don't translate! -->
     <string name="instagram_logo" translatable="false">Instagram Logo</string>
@@ -39,13 +37,10 @@
     <string name="find_updates_and_documentation">Temukan pembaruan dan dokumentasi.</string>
     <string name="go_to_github">Buka GitHub</string>
     <string name="find_support">Temukan dukungan.</string>
-    <string name="go_to_telegram">Buka Telegram</string>
-    <string name="instaeclipse_telegram_group" translatable="false">InstaEclipse Telegram Group</string>
 
     <!-- Don't translate! -->
     <string name="instaeclipse_github" translatable="false">InstaEclipse GitHub</string>
     <string name="github">GitHub</string>
-    <string name="telegram">Telegram</string>
 
     <!-- faq -->
     <string name="frequently_asked_questions">Pertanyaan yang Sering Diajukan</string>
@@ -123,8 +118,6 @@
     <string name="follower_toast">Tampilkan Toast Pengikut</string>
     <string name="hooked_methods_toast">Tampilkan Toast Fitur yang Diaktifkan</string>
 
-    <!-- contributor card -->
-    <string name="contributor_name">Nama Kontributor</string>
 
     <!-- ================================================================ -->
     <!-- Dialog strings — used in the host (Instagram) process via I18n   -->
@@ -428,7 +421,6 @@
     <!-- About -->
     <string name="ig_dialog_about_created_by" translatable="false">InstaEclipse · Open source</string>
     <string name="ig_dialog_about_github">GitHub</string>
-    <string name="ig_dialog_about_telegram">Telegram</string>
 
     <!-- Restart -->
     <string name="ig_dialog_restart_message">⚠️ Hapus cache aplikasi dan mulai ulang?</string>

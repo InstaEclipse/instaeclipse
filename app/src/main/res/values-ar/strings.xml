@@ -26,8 +26,6 @@
     <string name="error_instagram">خطأ في التحقق من حالة إنستجرام.</string>
 
     <string name="usage_instructions">اضغط مطولاً على أيقونة البحث</string>
-    <string name="contributors">المساهمون</string>
-    <string name="special_thanks">شكر خاص</string>
 
     <!-- Don't translate! -->
 
@@ -36,11 +34,9 @@
     <string name="find_updates_and_documentation">اعثر على التحديثات والوثائق.</string>
     <string name="go_to_github">اذهب إلى GitHub</string>
     <string name="find_support">اعثر على الدعم.</string>
-    <string name="go_to_telegram">اذهب إلى تليجرام</string>
 
     <!-- Don't translate! -->
     <string name="github">GitHub</string>
-    <string name="telegram">Telegram</string>
 
     <!-- faq -->
     <string name="frequently_asked_questions">الأسئلة الشائعة</string>
@@ -98,9 +94,7 @@
     <string name="story_flipping">تعطيل التنقل التلقائي للقصص</string>
     <string name="video_autoplay">تعطيل التشغيل التلقائي للفيديوهات</string>
 
-    <!-- contributor card -->
     <string name="hooked_methods_toast">المزايا المفعّلة</string>
-    <string name="contributor_name">اسم المساهم</string>
 
     <!-- Toast -->
     <string name="follower_toast">حالة المتابعة</string>
@@ -383,7 +377,6 @@
     <string name="ig_dialog_restore_settings">استعادة الإعدادات</string>
     <string name="ig_dialog_backup_failed">فشل إنشاء النسخة الاحتياطية: %1$s</string>
     <string name="ig_dialog_about_github">GitHub</string>
-    <string name="ig_dialog_about_telegram">Telegram</string>
     <string name="ig_dialog_restart_message">مسح ذاكرة التطبيق وإعادة التشغيل؟ ⚠️</string>
     <string name="ig_dialog_clear_cache">مسح الكاش</string>
     <string name="ig_dialog_section_clear_cache">مسح الكاش</string>

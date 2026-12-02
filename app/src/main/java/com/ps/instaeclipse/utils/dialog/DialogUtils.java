@@ -2885,10 +2885,6 @@ public class DialogUtils {
         LinearLayout links = card(context);
         links.addView(createActionRow(context, R.drawable.ic_github_logo, I18n.t(context, R.string.about_source), "#8E8E93",
                 v -> openLink(context, com.ps.instaeclipse.utils.core.ExportBrand.GITHUB)));
-        links.addView(createActionRow(context, R.drawable.ic_telegram_logo, I18n.t(context, R.string.about_channel), "#29B6F6",
-                v -> openLink(context, com.ps.instaeclipse.utils.core.ExportBrand.TELEGRAM)));
-        links.addView(createActionRow(context, R.drawable.ic_github_logo, I18n.t(context, R.string.about_contributors), "#BF5AF2",
-                v -> openLink(context, com.ps.instaeclipse.utils.core.ExportBrand.GITHUB + "/graphs/contributors")));
         layout.addView(links);
 
         TextView footer = new TextView(context);

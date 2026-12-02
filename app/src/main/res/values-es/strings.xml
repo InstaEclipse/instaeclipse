@@ -32,8 +32,6 @@
     <string name="module_not_working_title">¿El módulo todavía no funciona?</string>
 
     <string name="usage_instructions">Mantén presionado el ícono de búsqueda</string>
-    <string name="contributors">Contribuidores</string>
-    <string name="special_thanks">Agradecimientos Especiales</string>
 
     <!-- Don't translate! -->
 
@@ -43,11 +41,9 @@
     <string name="find_updates_and_documentation">Encuentra actualizaciones y documentación.</string>
     <string name="go_to_github">Ir a GitHub</string>
     <string name="find_support">Encuentra soporte.</string>
-    <string name="go_to_telegram">Ir a Telegram</string>
 
     <!-- No traducir -->
     <string name="github">GitHub</string>
-    <string name="telegram">Telegram</string>
 
 
     <!-- FAQ -->
@@ -108,7 +104,6 @@
 
     <!-- tarjeta de contribuidor -->
     <string name="hooked_methods_toast">Funciones habilitadas</string>
-    <string name="contributor_name">Nombre del Contribuidor</string>
 
     <!-- Toast -->
     <string name="follower_toast">Estado de seguimiento</string>
@@ -387,7 +382,6 @@
     <string name="ig_dialog_restore_settings">Restaurar configuración</string>
     <string name="ig_dialog_backup_failed">Error al crear copia de seguridad: %1$s</string>
     <string name="ig_dialog_about_github">GitHub</string>
-    <string name="ig_dialog_about_telegram">Telegram</string>
     <string name="ig_dialog_restart_message">⚠️ ¿Limpiar caché de la app y reiniciar?</string>
     <string name="ig_dialog_clear_cache">Borrar Caché de Hooks</string>
     <string name="ig_dialog_section_clear_cache">Borrar Caché de Hooks</string>

@@ -1,6 +1,6 @@
 # Release notes
 
-## Unreleased
+## 1.2
 
 ### Downloads and stories
 
@@ -9,8 +9,26 @@
 - Post and reel downloads also work when the menu creator no longer exposes the media: the media is then read from a typed owner field of the click handler.
 - Reel, Instant and DM download filenames, edited post counts and comment search use the same media id lookup, so they no longer fall back to `0` or a timestamp on 457.
 - The capture log now also shows the error message, so a failed check is visible.
-- Tested on Instagram 456.0.0.24.78.
-- Thanks to [@izadiegizabal](https://github.com/izadiegizabal) for the fix ([PR #1](https://github.com/InstaEclipse/instaeclipse/pull/1)).
+
+### App cleanup
+
+- Removed the Telegram links and buttons (Help tab, About dialog, LSPatch guide link) and the Telegram FAQ entry.
+- Removed the Contributors and Special Thanks sections from the Home tab, together with their layouts, avatar loader and related strings.
+- Removed the "Contributors" link from the About dialog. Credits remain below in these release notes and on GitHub.
+- Cleaned up the matching strings in all languages.
+
+### Compatibility
+
+- Tested on Instagram **456.0.0.24.78**.
+- The **Get APK** button on the home screen now opens the Instagram 456.0.0.24.78 page on APKMirror (it still pointed to 451.0.0.20.80).
+
+### Fixes
+
+- Fixed **Download** doing nothing in the Stories archive (see Downloads and stories).
+
+### Credits
+
+- Thanks to [@izadiegizabal](https://github.com/izadiegizabal) for the story archive download and media id fixes ([PR #1](https://github.com/InstaEclipse/instaeclipse/pull/1)).
 
 ## 1.1
 

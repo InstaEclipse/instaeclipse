@@ -32,8 +32,6 @@
     <string name="download_apk">APK indir</string>
     <string name="how_to_use">Nasıl kullanılır</string>
     <string name="usage_instructions">Arama simgesine uzun basın</string>
-    <string name="contributors">Katkıda Bulunanlar</string>
-    <string name="special_thanks">Özel Teşekkürler</string>
 
     <!-- Don't translate! -->
 
@@ -42,11 +40,9 @@
     <string name="find_updates_and_documentation">Güncellemeleri ve dokümantasyonu bulun.</string>
     <string name="go_to_github">GitHub\'a Git</string>
     <string name="find_support">Destek bulun.</string>
-    <string name="go_to_telegram">Telegram\'a Git</string>
 
     <!-- Don't translate! -->
     <string name="github">GitHub</string>
-    <string name="telegram">Telegram</string>
     <string name="help_community">Topluluk</string>
 
     <!-- faq -->
@@ -127,8 +123,6 @@
     <string name="follower_toast">Takipçi Bildirimini Göster</string>
     <string name="hooked_methods_toast">Etkinleştirilen Özellikler Bildirimini Göster</string>
 
-    <!-- contributor card -->
-    <string name="contributor_name">Katkıda Bulunan Adı</string>
 
     <!-- ================================================================ -->
     <!-- Dialog strings — used in the host (Instagram) process via I18n   -->
@@ -433,7 +427,6 @@
 
     <!-- About -->
     <string name="ig_dialog_about_github">GitHub</string>
-    <string name="ig_dialog_about_telegram">Telegram</string>
 
     <!-- Restart -->
     <string name="ig_dialog_restart_message">⚠️ Uygulama önbelleğini temizle ve yeniden başlat?</string>

@@ -6,7 +6,5 @@
     <string name="tool_about_sub">Versão, créditos e links</string>
     <string name="about_tagline">Um Instagram mais limpo e privado</string>
     <string name="about_source">Código-fonte</string>
-    <string name="about_channel">Canal do Telegram</string>
-    <string name="about_contributors">Colaboradores</string>
     <string name="about_footer">InstaEclipse · Open source</string>
 </resources>

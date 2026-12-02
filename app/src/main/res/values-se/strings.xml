@@ -31,8 +31,6 @@
     <string name="module_not_working_title">Modula ii doahttá ain?</string>
 
     <string name="usage_instructions">Doalvva gitta ohcamušikona</string>
-    <string name="contributors">Bidragsgivare</string>
-    <string name="special_thanks">Särskilt tack</string>
 
     <!-- Don't translate! -->
 
@@ -41,11 +39,9 @@
     <string name="find_updates_and_documentation">Sök efter uppdateringar och dokumentation.</string>
     <string name="go_to_github">Besök GitHub</string>
     <string name="find_support">Hitta support.</string>
-    <string name="go_to_telegram">Besök Telegram</string>
 
     <!-- Don't translate! -->
     <string name="github">GitHub</string>
-    <string name="telegram">Telegram</string>
 
     <!-- faq -->
     <string name="frequently_asked_questions">Vanliga frågor (FAQ)</string>
@@ -97,9 +93,7 @@
     <string name="disable_explore">Inaktivera Utforska</string>
     <string name="disable_comments">Inaktivera kommentarer</string>
 
-    <!-- contributor card -->
     <string name="hooked_methods_toast">Visa notifikation om aktiverade funktioner</string>
-    <string name="contributor_name">Contributor Name</string>
 
     <!-- Miscellaneous -->
     <string name="misc">Övrigt</string>
@@ -384,7 +378,6 @@
     <string name="ig_dialog_restore_settings">Återställ inställningar</string>
     <string name="ig_dialog_backup_failed">Det gick inte att skapa säkerhetskopia: %1$s</string>
     <string name="ig_dialog_about_github">GitHub</string>
-    <string name="ig_dialog_about_telegram">Telegram</string>
     <string name="ig_dialog_restart_message">⚠️ Rensa appcachen och starta om?</string>
     <string name="ig_dialog_clear_cache">Rensa Hooks-cache</string>
     <string name="ig_dialog_section_clear_cache">Rensa Hooks-cache</string>

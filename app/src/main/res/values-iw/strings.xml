@@ -1,7 +1,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- app wide -->
     <string name="app_name">InstaEclipse</string>
-    <string name="version" translatable="false">v1.1</string>
+    <string name="version" translatable="false">v1.2</string>
     <string name="home">דף הבית</string>
     <string name="features">תכונות</string>
     <string name="help">עזרה</string>
@@ -27,8 +27,6 @@
     <string name="download_apk">הורדת APK</string>
     <string name="how_to_use">הוראות שימוש</string>
     <string name="usage_instructions">נא ללחוץ ארוך על כפתור החיפוש באפליקציה</string>
-    <string name="contributors">תורמים</string>
-    <string name="special_thanks">תודה מיוחדת</string>
 
     <!-- Don't translate! -->
     <string name="instagram_logo" translatable="false">Instagram Logo</string>
@@ -39,13 +37,10 @@
     <string name="find_updates_and_documentation">מציאת עדכונים ותיעוד.</string>
     <string name="go_to_github">פתיחת GitHub</string>
     <string name="find_support">מציאת תמיכה.</string>
-    <string name="go_to_telegram">פתיחת Telegram</string>
-    <string name="instaeclipse_telegram_group" translatable="false">InstaEclipse Telegram Group</string>
 
     <!-- Don't translate! -->
     <string name="instaeclipse_github" translatable="false">InstaEclipse GitHub</string>
     <string name="github">GitHub</string>
-    <string name="telegram">Telegram</string>
 
     <!-- faq -->
     <string name="frequently_asked_questions">שאלות נפוצות</string>
@@ -123,8 +118,6 @@
     <string name="follower_toast">הראה עוקבים בהודעת סטטוס</string>
     <string name="hooked_methods_toast">הראה הודעת סטטוס עם כל התכונות המופעלות</string>
 
-    <!-- contributor card -->
-    <string name="contributor_name">שם התורם</string>
 
     <!-- ================================================================ -->
     <!-- Dialog strings — used in the host (Instagram) process via I18n   -->
@@ -428,7 +421,6 @@
     <!-- About -->
     <string name="ig_dialog_about_created_by" translatable="false">InstaEclipse · Open source</string>
     <string name="ig_dialog_about_github">GitHub</string>
-    <string name="ig_dialog_about_telegram">Telegram</string>
 
     <!-- Restart -->
     <string name="ig_dialog_restart_message">⚠️ נקה cache ואתחל?</string>

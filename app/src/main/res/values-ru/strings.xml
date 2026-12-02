@@ -32,8 +32,6 @@
     <string name="module_not_working_title">Модуль всё ещё не работает?</string>
 
     <string name="usage_instructions">Удерживайте значок поиска</string>
-    <string name="contributors">Участники</string>
-    <string name="special_thanks">Большое Cпасибо</string>
 
     <!-- Don't translate! -->
 
@@ -42,11 +40,9 @@
     <string name="find_updates_and_documentation">Найти обновления и документацию.</string>
     <string name="go_to_github">Перейти в GitHub</string>
     <string name="find_support">Найти поддержку.</string>
-    <string name="go_to_telegram">Перейти в Telegram</string>
 
     <!-- Don't translate! -->
     <string name="github">GitHub</string>
-    <string name="telegram">Telegram</string>
 
     <!-- faq -->
     <string name="frequently_asked_questions">Часто задаваемые вопросы (FAQ)</string>
@@ -104,9 +100,7 @@
     <string name="story_flipping">Отключить пролистывание историй</string>
     <string name="video_autoplay">Отключить автоматическое воспроизведение видео</string>
 
-    <!-- contributor card -->
     <string name="hooked_methods_toast">Активированные функции</string>
-    <string name="contributor_name">Имя участника</string>
 
     <!-- Toast -->
     <string name="follower_toast">Статус подписки</string>
@@ -385,7 +379,6 @@
     <string name="ig_dialog_restore_settings">Восстановить настройки</string>
     <string name="ig_dialog_backup_failed">Не удалось создать резервную копию: %1$s</string>
     <string name="ig_dialog_about_github">GitHub</string>
-    <string name="ig_dialog_about_telegram">Telegram</string>
     <string name="ig_dialog_restart_message">⚠️ Очистить кэш приложения и перезапустить?</string>
     <string name="ig_dialog_clear_cache">Очистить кэш хуков</string>
     <string name="ig_dialog_section_clear_cache">Очистить кэш хуков</string>

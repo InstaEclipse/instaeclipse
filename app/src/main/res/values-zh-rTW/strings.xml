@@ -30,8 +30,6 @@
     <string name="download_apk">下載 APK</string>
     <string name="how_to_use">如何使用</string>
     <string name="usage_instructions">長按搜尋圖示</string>
-    <string name="contributors">貢獻者</string>
-    <string name="special_thanks">特別感謝</string>
 
     <!-- Don't translate! -->
 
@@ -40,11 +38,9 @@
     <string name="find_updates_and_documentation">查詢更新和文件。</string>
     <string name="go_to_github">前往 GitHub</string>
     <string name="find_support">查詢支援</string>
-    <string name="go_to_telegram">前往 Telegram</string>
 
     <!-- Don't translate! -->
     <string name="github">GitHub</string>
-    <string name="telegram">Telegram</string>
 
     <!-- faq -->
     <string name="frequently_asked_questions">常見問題</string>
@@ -107,8 +103,6 @@
     <string name="follower_toast">顯示關注者提示</string>
     <string name="hooked_methods_toast">顯示已啟用功能提示</string>
 
-    <!-- contributor card -->
-    <string name="contributor_name">Contributor Name</string>
 
     <!-- Dialog strings -->
     <string name="ig_dialog_close">關閉</string>
@@ -384,7 +378,6 @@
     <string name="ig_dialog_restore_settings">還原設定</string>
     <string name="ig_dialog_backup_failed">建立備份失敗：%1$s</string>
     <string name="ig_dialog_about_github">GitHub</string>
-    <string name="ig_dialog_about_telegram">Telegram</string>
     <string name="ig_dialog_restart_message">⚠️ 清除應用程式快取並重新啟動？</string>
     <string name="ig_dialog_clear_cache">清除 Hooks 快取</string>
     <string name="ig_dialog_section_clear_cache">清除 Hooks 快取</string>

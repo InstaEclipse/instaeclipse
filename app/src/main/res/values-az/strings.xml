@@ -32,8 +32,6 @@
     <string name="module_not_working_title">Modul hələ də işləmir?</string>
 
     <string name="usage_instructions">Axtarış ikonuna uzun basın</string>
-    <string name="contributors">Təhfə Verənlər</string>
-    <string name="special_thanks">Xüsusi Təşəkkürlər</string>
 
     <!-- Don’t translate! -->
 
@@ -42,11 +40,9 @@
     <string name="find_updates_and_documentation">Yeniləmələri və Dökümentasiyanı tapın.</string>
     <string name="go_to_github">GitHub\'a Keç</string>
     <string name="find_support">Dəstək alın.</string>
-    <string name="go_to_telegram">Telegram\'a Keç</string>
 
     <!-- Don’t translate! -->
     <string name="github">GitHub</string>
-    <string name="telegram">Telegram</string>
 
     <!-- faq -->
     <string name="frequently_asked_questions">Tez-tez Soruşulan Suallar</string>
@@ -104,9 +100,7 @@
     <string name="story_flipping">Hekayə Çevirməni Deaktiv Et</string>
     <string name="video_autoplay">Video Avtomatik Oynatmağı Deaktiv Et</string>
 
-    <!-- contributor card -->
     <string name="hooked_methods_toast">Aktiv edilmiş funksiyalar</string>
-    <string name="contributor_name">Töhfə Verənin Adı</string>
 
     <!-- Toast -->
     <string name="follower_toast">İzləmə statusu</string>
@@ -385,7 +379,6 @@
     <string name="ig_dialog_restore_settings">Parametrləri Bərpa Et</string>
     <string name="ig_dialog_backup_failed">Yedəkləmə yaradıla bilmədi: %1$s</string>
     <string name="ig_dialog_about_github">GitHub</string>
-    <string name="ig_dialog_about_telegram">Telegram</string>
     <string name="ig_dialog_restart_message">⚠️ Tətbiqin keşini təmizlə və yenidən başlat?</string>
     <string name="ig_dialog_clear_cache">Hook Önbelleğini Temizle</string>
     <string name="ig_dialog_section_clear_cache">Hook Önbelleğini Temizle</string>

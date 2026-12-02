@@ -26,15 +26,11 @@
     <string name="download_apk">Scarica APK</string>
     <string name="how_to_use">Come usare</string>
     <string name="usage_instructions">Tieni premuta l\'icona di ricerca</string>
-    <string name="contributors">Collaboratori</string>
-    <string name="special_thanks">Ringraziamenti speciali</string>
     <string name="help_amp_troubleshooting">Aiuto &amp; Risoluzione dei problemi</string>
     <string name="find_updates_and_documentation">Trova aggiornamenti e documentazione.</string>
     <string name="go_to_github">Vai su GitHub</string>
     <string name="find_support">Trova supporto.</string>
-    <string name="go_to_telegram">Vai su Telegram</string>
     <string name="github">GitHub</string>
-    <string name="telegram">Telegram</string>
     <string name="help_community">Community</string>
     <string name="frequently_asked_questions">Domande frequenti</string>
     <string name="faq_1"><b>1. Non funziona/si blocca con la versione di Google Play?</b>\n- Usa gli APK di APKMirror</string>
@@ -92,7 +88,6 @@
     <string name="video_autoplay">Disabilita riproduzione automatica video</string>
     <string name="follower_toast">Mostra avviso follower</string>
     <string name="hooked_methods_toast">Mostra avviso funzionalità abilitate</string>
-    <string name="contributor_name">Nome del collaboratore</string>
     <string name="ig_dialog_subtitle">Tocca una sezione per configurarla</string>
     <string name="ig_dialog_close">Chiudi</string>
     <string name="ig_dialog_enable_disable_all">Abilita/Disabilita tutto</string>
@@ -549,7 +544,6 @@
     <string name="ig_dialog_restore_settings">Ripristina impostazioni</string>
     <string name="ig_dialog_backup_failed">Creazione del backup non riuscita: %1$s</string>
     <string name="ig_dialog_about_github">GitHub</string>
-    <string name="ig_dialog_about_telegram">Telegram</string>
     <string name="ig_dialog_restart_message">⚠️ Svuotare la cache dell\'app e riavviare?</string>
     <string name="ig_dialog_restart_now">Riavvia ora</string>
     <string name="ig_dialog_restart_not_found">Impossibile trovare l\'app da riavviare.</string>

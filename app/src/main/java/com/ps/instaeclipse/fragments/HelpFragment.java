@@ -35,12 +35,11 @@ public class HelpFragment extends Fragment {
 
     private static final String VECTOR_URL = "https://github.com/JingMatrix/Vector/releases/latest";
     private static final String LSPATCH_URL = "https://github.com/JingMatrix/LSPatch/releases/latest";
-    private static final String LSPATCH_GUIDE_URL = "https://t.me/instaEclipse_discussion/158/5149";
 
     private static final int[] FAQ_STRINGS = {
             R.string.faq_1, R.string.faq_2, R.string.faq_3,
             R.string.faq_4, R.string.faq_5, R.string.faq_6,
-            R.string.faq_7, R.string.faq_8, R.string.faq_9
+            R.string.faq_7, R.string.faq_8
     };
 
     @Nullable
@@ -51,10 +50,9 @@ public class HelpFragment extends Fragment {
 
         buildFaq(view.findViewById(R.id.faq_container));
 
-        // Troubleshooting: JingMatrix's Vector (rooted) / LSPatch (not rooted) + the LSPatch guide.
+        // Troubleshooting: JingMatrix's Vector (rooted) / LSPatch (not rooted).
         view.findViewById(R.id.vector_row).setOnClickListener(v -> openUrl(VECTOR_URL));
         view.findViewById(R.id.lspatch_row).setOnClickListener(v -> openUrl(LSPATCH_URL));
-        view.findViewById(R.id.lspatch_guide_button).setOnClickListener(v -> openUrl(LSPATCH_GUIDE_URL));
         for (int id : new int[]{R.id.vector_logo, R.id.lspatch_logo}) {
             View logo = view.findViewById(id);
             logo.setOutlineProvider(new android.view.ViewOutlineProvider() {
@@ -67,7 +65,6 @@ public class HelpFragment extends Fragment {
         }
 
         view.findViewById(R.id.github_button).setOnClickListener(v -> openUrl(ExportBrand.GITHUB + "/issues"));
-        view.findViewById(R.id.telegram_button).setOnClickListener(v -> openUrl(ExportBrand.TELEGRAM));
         view.findViewById(R.id.source_button).setOnClickListener(v -> openUrl(ExportBrand.GITHUB));
 
         TextView version = view.findViewById(R.id.about_version);

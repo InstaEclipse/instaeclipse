@@ -2,7 +2,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!--  app wide  -->
     <string name="app_name">InstaEclipse</string>
-    <string name="version" translatable="false">v1.1</string>
+    <string name="version" translatable="false">v1.2</string>
     <string name="home">首页</string>
     <string name="features">功能</string>
     <string name="help">帮助</string>
@@ -28,8 +28,6 @@
     <string name="download_apk">下载 APK</string>
     <string name="how_to_use">如何使用</string>
     <string name="usage_instructions">长按搜索图标</string>
-    <string name="contributors">贡献者</string>
-    <string name="special_thanks">特别感谢</string>
 
     <!--  Don't translate!  -->
     <string name="instagram_logo" translatable="false">Instagram Logo</string>
@@ -40,13 +38,10 @@
     <string name="find_updates_and_documentation">查询更新和文档。</string>
     <string name="go_to_github">前往 GitHub</string>
     <string name="find_support">查询支持</string>
-    <string name="go_to_telegram">前往 Telegram</string>
-    <string name="instaeclipse_telegram_group" translatable="false">InstaEclipse Telegram Group</string>
 
     <!--  Don't translate!  -->
     <string name="instaeclipse_github" translatable="false">InstaEclipse GitHub</string>
     <string name="github">GitHub</string>
-    <string name="telegram">Telegram</string>
 
     <!--  faq  -->
     <string name="frequently_asked_questions">常见问题</string>
@@ -124,8 +119,6 @@
     <string name="follower_toast">显示关注者提示</string>
     <string name="hooked_methods_toast">显示已启用功能提示</string>
 
-    <!--  contributor card  -->
-    <string name="contributor_name">贡献者名称</string>
 
     <!-- ================================================================ -->
     <!-- Dialog strings — used in the host (Instagram) process via I18n   -->
@@ -429,7 +422,6 @@
     <!-- About -->
     <string name="ig_dialog_about_created_by" translatable="false">InstaEclipse · Open source</string>
     <string name="ig_dialog_about_github">GitHub</string>
-    <string name="ig_dialog_about_telegram">Telegram</string>
 
     <!-- Restart -->
     <string name="ig_dialog_restart_message">⚠️ 清除应用缓存并重启？</string>

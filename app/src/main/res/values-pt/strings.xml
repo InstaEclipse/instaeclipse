@@ -31,8 +31,6 @@
     <string name="module_not_working_title">O módulo ainda não está funcionando?</string>
     
     <string name="usage_instructions">Mantenha pressionado o ícone de pesquisa</string>
-    <string name="contributors">Colaboradores</string>
-    <string name="special_thanks">Agradecimentos Especiais</string>
 
     <!-- Não traduzir! -->
 
@@ -41,11 +39,9 @@
     <string name="find_updates_and_documentation">Encontre atualizações e documentação.</string>
     <string name="go_to_github">Ir para o GitHub</string>
     <string name="find_support">Encontre suporte.</string>
-    <string name="go_to_telegram">Ir para o Telegram</string>
 
     <!-- Não traduzir! -->
     <string name="github">GitHub</string>
-    <string name="telegram">Telegram</string>
 
     <!-- faq -->
     <string name="frequently_asked_questions">Perguntas Frequentes</string>
@@ -105,7 +101,6 @@
 
     <!-- cartão de colaborador -->
     <string name="hooked_methods_toast">Recursos ativados</string>
-    <string name="contributor_name">Nome do Colaborador</string>
 
     <!-- Toast -->
     <string name="follower_toast">Status de seguimento</string>
@@ -384,7 +379,6 @@
     <string name="ig_dialog_restore_settings">Restaurar configurações</string>
     <string name="ig_dialog_backup_failed">Falha ao criar backup: %1$s</string>
     <string name="ig_dialog_about_github">GitHub</string>
-    <string name="ig_dialog_about_telegram">Telegram</string>
     <string name="ig_dialog_restart_message">⚠️ Limpar cache da aplicação e reiniciar?</string>
     <string name="ig_dialog_clear_cache">Limpar Cache de Hooks</string>
     <string name="ig_dialog_section_clear_cache">Limpar Cache de Hooks</string>

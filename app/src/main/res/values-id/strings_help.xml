@@ -2,7 +2,7 @@
 <resources>
     <!-- Help tab redesign (0.8) -->
     <string name="help_get_help_title">Dapatkan bantuan</string>
-    <string name="help_get_help_body">Menemukan bug atau ada yang berhenti berfungsi? Buka issue di GitHub atau tanyakan ke komunitas di Telegram.</string>
+    <string name="help_get_help_body">Menemukan bug atau ada yang berhenti berfungsi? Buka issue di GitHub.</string>
     <string name="help_github_issues">GitHub</string>
     <string name="help_about">Tentang</string>
     <string name="help_version">Versi %1$s</string>
@@ -13,5 +13,4 @@
     <string name="help_vector_sub">Sudah root? Pakai versi ini</string>
     <string name="help_lspatch_title">LSPatch (JingMatrix)</string>
     <string name="help_lspatch_sub">Belum root? Pasang ini</string>
-    <string name="help_lspatch_guide">Ikuti panduan pemasangan</string>
 </resources>

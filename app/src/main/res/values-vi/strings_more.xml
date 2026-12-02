@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="github">GitHub</string>
-    <string name="telegram">Telegram</string>
     <string name="help_community">Cộng đồng</string>
     <string name="feat_group_appearance">Giao diện</string>
     <string name="feat_group_privacy">Quyền riêng tư</string>

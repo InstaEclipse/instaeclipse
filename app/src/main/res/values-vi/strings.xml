@@ -33,15 +33,12 @@
     <string name="download_apk">Tải tập tin APK</string>
     <string name="how_to_use">Hướng dẫn sử dụng</string>
     <string name="usage_instructions">Nhấn giữ biểu tượng Tìm kiếm để mở menu tùy chỉnh trong Instagram</string>
-    <string name="contributors">Người đóng góp</string>
-    <string name="special_thanks">Lời cảm ơn đặc biệt</string>
 
     <!-- help -->
     <string name="help_amp_troubleshooting">Trợ giúp &amp; Khắc phục lỗi</string>
     <string name="find_updates_and_documentation">Tìm bản cập nhật mới nhất và tài liệu hướng dẫn.</string>
     <string name="go_to_github">Truy cập GitHub</string>
     <string name="find_support">Kênh hỗ trợ cộng đồng.</string>
-    <string name="go_to_telegram">Truy cập Telegram</string>
 
     <!-- faq -->
     <string name="frequently_asked_questions">Câu hỏi thường gặp (FAQ)</string>
@@ -113,8 +110,6 @@
     <string name="follower_toast">Hiển thị thông báo trạng thái Theo dõi</string>
     <string name="hooked_methods_toast">Hiển thị thông báo tính năng đã kích hoạt</string>
 
-    <!-- contributor card -->
-    <string name="contributor_name">Tên người đóng góp</string>
 
     <!-- Dialog strings -->
     <string name="ig_dialog_close">Đóng</string>
@@ -339,7 +334,6 @@
 
     <!-- About -->
     <string name="ig_dialog_about_github">GitHub</string>
-    <string name="ig_dialog_about_telegram">Telegram</string>
 
     <!-- Restart -->
     <string name="ig_dialog_restart_message">⚠️ Xóa bộ nhớ đệm và khởi động lại ứng dụng Instagram?</string>

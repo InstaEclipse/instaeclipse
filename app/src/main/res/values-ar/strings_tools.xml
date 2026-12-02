@@ -6,7 +6,5 @@
     <string name="tool_about_sub">الإصدار والشكر والروابط</string>
     <string name="about_tagline">إنستغرام أنظف وأكثر خصوصية</string>
     <string name="about_source">الشيفرة المصدرية</string>
-    <string name="about_channel">قناة تيليغرام</string>
-    <string name="about_contributors">المساهمون</string>
     <string name="about_footer">InstaEclipse · Open source</string>
 </resources>

@@ -6,7 +6,5 @@
     <string name="tool_about_sub">גרסה, קרדיטים וקישורים</string>
     <string name="about_tagline">אינסטגרם נקי ופרטי יותר</string>
     <string name="about_source">קוד מקור</string>
-    <string name="about_channel">ערוץ טלגרם</string>
-    <string name="about_contributors">תורמים</string>
     <string name="about_footer">InstaEclipse · Open source</string>
 </resources>

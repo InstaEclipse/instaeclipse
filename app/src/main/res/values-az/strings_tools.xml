@@ -6,7 +6,5 @@
     <string name="tool_about_sub">Versiya, təşəkkürlər və keçidlər</string>
     <string name="about_tagline">Daha təmiz, daha məxfi Instagram</string>
     <string name="about_source">Mənbə kodu</string>
-    <string name="about_channel">Telegram kanalı</string>
-    <string name="about_contributors">Töhfə verənlər</string>
     <string name="about_footer">InstaEclipse · Open source</string>
 </resources>

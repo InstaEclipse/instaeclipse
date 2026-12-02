@@ -26,8 +26,6 @@
     <string name="download_apk">APK herunterladen</string>
     <string name="how_to_use">Anleitung</string>
     <string name="usage_instructions">Halte das Suchsymbol gedrückt</string>
-    <string name="contributors">Mitwirkende</string>
-    <string name="special_thanks">Besonderer Dank</string>
 
     <!-- Don't translate! -->
     <string name="instagram_logo" translatable="false">Instagram Logo</string>
@@ -38,14 +36,11 @@
     <string name="find_updates_and_documentation">Finde Updates und Dokumentation.</string>
     <string name="go_to_github">Zu GitHub</string>
     <string name="find_support">Support finden.</string>
-    <string name="go_to_telegram">Zu Telegram</string>
-    <string name="instaeclipse_telegram_group" translatable="false">InstaEclipse Telegram Group</string>
 
 
     <!-- Don't translate! -->
     <string name="instaeclipse_github" translatable="false">InstaEclipse GitHub</string>
     <string name="github">GitHub</string>
-    <string name="telegram">Telegram</string>
 
     <!-- faq -->
     <string name="frequently_asked_questions">Häufig gestellte Fragen</string>
@@ -113,8 +108,6 @@
     <string name="follower_toast">Follower-Benachrichtigung anzeigen</string>
     <string name="hooked_methods_toast">Aktivierte Funktionen anzeigen</string>
 
-    <!-- contributor card -->
-    <string name="contributor_name">Name des Mitwirkenden</string>
 
     <!-- Dialog strings -->
     <string name="ig_dialog_close">Schließen</string>
@@ -390,7 +383,6 @@
     <string name="ig_dialog_restore_settings">Einstellungen wiederherstellen</string>
     <string name="ig_dialog_backup_failed">Backup konnte nicht erstellt werden: %1$s</string>
     <string name="ig_dialog_about_github">GitHub</string>
-    <string name="ig_dialog_about_telegram">Telegram</string>
     <string name="ig_dialog_restart_message">⚠️ App-Cache leeren und neu starten?</string>
     <string name="ig_dialog_clear_cache">Hooks-Cache leeren</string>
     <string name="ig_dialog_section_clear_cache">Hooks-Cache leeren</string>

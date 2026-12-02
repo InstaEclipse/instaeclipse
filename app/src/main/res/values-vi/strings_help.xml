@@ -2,7 +2,7 @@
 <resources>
     <!-- Help tab redesign (0.8) -->
     <string name="help_get_help_title">Nhận trợ giúp</string>
-    <string name="help_get_help_body">Bạn gặp lỗi hoặc có gì đó ngừng hoạt động? Hãy mở issue trên GitHub hoặc hỏi cộng đồng trên Telegram.</string>
+    <string name="help_get_help_body">Bạn gặp lỗi hoặc có gì đó ngừng hoạt động? Hãy mở issue trên GitHub.</string>
     <string name="help_github_issues">GitHub</string>
     <string name="help_about">Giới thiệu</string>
     <string name="help_version">Phiên bản %1$s</string>
@@ -13,5 +13,4 @@
     <string name="help_vector_sub">Đã root? Dùng bản này</string>
     <string name="help_lspatch_title">LSPatch (JingMatrix)</string>
     <string name="help_lspatch_sub">Chưa root? Cài bản này</string>
-    <string name="help_lspatch_guide">Xem hướng dẫn cài đặt</string>
 </resources>

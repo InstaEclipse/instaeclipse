@@ -1,7 +1,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- app wide -->
     <string name="app_name">InstaEclipse</string>
-    <string name="version" translatable="false">v1.1</string>
+    <string name="version" translatable="false">v1.2</string>
     <string name="home">Menu</string>
     <string name="features">Fonctionnalités</string>
     <string name="help">Aide</string>
@@ -27,8 +27,6 @@
     <string name="download_apk">Télécharger l\'APK</string>
     <string name="how_to_use">Comment utiliser</string>
     <string name="usage_instructions">Maintenez le bouton recherche</string>
-    <string name="contributors">Contributeurs</string>
-    <string name="special_thanks">Remerciements</string>
 
     <!-- Don't translate! -->
     <string name="instagram_logo" translatable="false">Instagram Logo</string>
@@ -39,13 +37,10 @@
     <string name="find_updates_and_documentation">Trouver les mise à jours et la documentation.</string>
     <string name="go_to_github">Allez sur le GitHub</string>
     <string name="find_support">Trouver de l\'aide.</string>
-    <string name="go_to_telegram">Aller sur Telegram</string>
-    <string name="instaeclipse_telegram_group" translatable="false">Groupe Telegram InstaEclipse</string>
 
     <!-- Don't translate! -->
     <string name="instaeclipse_github" translatable="false">Github InstaEclipse</string>
     <string name="github">GitHub</string>
-    <string name="telegram">Telegram</string>
 
     <!-- faq -->
     <string name="frequently_asked_questions">FAQ</string>
@@ -123,8 +118,6 @@
     <string name="follower_toast">Afficher Notification "Suivi en Retour"</string>
     <string name="hooked_methods_toast">Afficher la Notification des fonctions activées</string>
 
-    <!-- contributor card -->
-    <string name="contributor_name">Contributor Name</string>
 
     <!-- ================================================================ -->
     <!-- Dialog strings — used in the host (Instagram) process via I18n   -->
@@ -428,7 +421,6 @@
     <!-- About -->
     <string name="ig_dialog_about_created_by" translatable="false">InstaEclipse · Open source</string>
     <string name="ig_dialog_about_github">GitHub</string>
-    <string name="ig_dialog_about_telegram">Telegram</string>
 
     <!-- Restart -->
     <string name="ig_dialog_restart_message">⚠️ Vider le cache et redémarrer ?</string>
